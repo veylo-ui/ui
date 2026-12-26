@@ -5,7 +5,9 @@ describe('@veylo-ui/vue foundation', () => {
   it('exports locked low-hallucination design vocabularies', () => {
     expect(SIZES).toEqual(['sm', 'md', 'lg'])
     expect(VARIANTS).toEqual([
-      'solid',
+      'primary',
+      'secondary',
+      'tertiary',
       'soft',
       'outline',
       'ghost',
@@ -30,7 +32,9 @@ describe('@veylo-ui/vue foundation', () => {
           lg: 'button--lg',
         },
         variant: {
-          solid: 'button--solid',
+          primary: 'button--primary',
+          secondary: 'button--secondary',
+          tertiary: 'button--tertiary',
           soft: 'button--soft',
           outline: 'button--outline',
           ghost: 'button--ghost',
@@ -38,11 +42,11 @@ describe('@veylo-ui/vue foundation', () => {
       },
       defaultVariants: {
         size: 'md',
-        variant: 'solid',
+        variant: 'primary',
       },
     })
 
-    expect(buttonVariants()).toBe('button button--md button--solid')
+    expect(buttonVariants()).toBe('button button--md button--primary')
     expect(buttonVariants({ size: 'sm', variant: 'ghost' })).toBe('button button--sm button--ghost')
   })
 })

@@ -4,36 +4,54 @@
   .light,
   .dark,
   [data-theme] {
-    /* Four-tier Surface Elevation */
+    /* Three-tier Surface Elevation */
     --surface-secondary: color-mix(in oklch, var(--surface), var(--mix-surface-target) 3%);
     --surface-tertiary: color-mix(in oklch, var(--surface), var(--mix-surface-target) 6%);
-    --surface-quaternary: color-mix(in oklch, var(--surface), var(--mix-surface-target) 10%);
+
+    /* Default (Neutral) Computed States */
+    --default-hover: color-mix(in oklch, var(--default), var(--mix-hover-target) var(--mix-hover-weight));
+    --default-active: color-mix(in oklch, var(--default), var(--mix-active-target) var(--mix-active-weight));
+    --default-soft: color-mix(in oklch, var(--default) 65%, var(--mix-soft-base));
+    --default-soft-hover: color-mix(in oklch, var(--default-soft), var(--mix-hover-target) var(--mix-hover-weight));
+    --default-soft-active: color-mix(in oklch, var(--default-soft), var(--mix-active-target) var(--mix-active-weight));
+    --default-soft-foreground: var(--default-foreground);
+    --default-border: var(--border);
 
     /* Accent Computed States */
     --accent-hover: color-mix(in oklch, var(--accent), var(--mix-hover-target) var(--mix-hover-weight));
     --accent-active: color-mix(in oklch, var(--accent), var(--mix-active-target) var(--mix-active-weight));
     --accent-soft: color-mix(in oklch, var(--accent) var(--mix-soft-weight), var(--mix-soft-base));
+    --accent-soft-hover: color-mix(in oklch, var(--accent-soft), var(--accent) 8%);
+    --accent-soft-active: color-mix(in oklch, var(--accent-soft), var(--accent) 14%);
     --accent-soft-foreground: var(--accent);
+    --accent-border: color-mix(in oklch, var(--accent) 45%, var(--border));
 
     /* Success Computed States */
     --success-hover: color-mix(in oklch, var(--success), var(--mix-hover-target) var(--mix-hover-weight));
+    --success-active: color-mix(in oklch, var(--success), var(--mix-active-target) var(--mix-active-weight));
     --success-soft: color-mix(in oklch, var(--success) var(--mix-soft-weight), var(--mix-soft-base));
+    --success-soft-hover: color-mix(in oklch, var(--success-soft), var(--success) 8%);
+    --success-soft-active: color-mix(in oklch, var(--success-soft), var(--success) 14%);
     --success-soft-foreground: var(--success);
+    --success-border: color-mix(in oklch, var(--success) 45%, var(--border));
 
     /* Warning Computed States */
     --warning-hover: color-mix(in oklch, var(--warning), var(--mix-hover-target) var(--mix-hover-weight));
+    --warning-active: color-mix(in oklch, var(--warning), var(--mix-active-target) var(--mix-active-weight));
     --warning-soft: color-mix(in oklch, var(--warning) var(--mix-soft-weight), var(--mix-soft-base));
+    --warning-soft-hover: color-mix(in oklch, var(--warning-soft), var(--warning) 8%);
+    --warning-soft-active: color-mix(in oklch, var(--warning-soft), var(--warning) 14%);
     --warning-soft-foreground: var(--warning);
+    --warning-border: color-mix(in oklch, var(--warning) 45%, var(--border));
 
     /* Danger Computed States */
     --danger-hover: color-mix(in oklch, var(--danger), var(--mix-hover-target) var(--mix-hover-weight));
+    --danger-active: color-mix(in oklch, var(--danger), var(--mix-active-target) var(--mix-active-weight));
     --danger-soft: color-mix(in oklch, var(--danger) var(--mix-soft-weight), var(--mix-soft-base));
+    --danger-soft-hover: color-mix(in oklch, var(--danger-soft), var(--danger) 8%);
+    --danger-soft-active: color-mix(in oklch, var(--danger-soft), var(--danger) 14%);
     --danger-soft-foreground: var(--danger);
-
-    /* Info Computed States */
-    --info-hover: color-mix(in oklch, var(--info), var(--mix-hover-target) var(--mix-hover-weight));
-    --info-soft: color-mix(in oklch, var(--info) var(--mix-soft-weight), var(--mix-soft-base));
-    --info-soft-foreground: var(--info);
+    --danger-border: color-mix(in oklch, var(--danger) 45%, var(--border));
 
     /* Geometry Scale */
     --radius-sm: calc(var(--radius) * 0.65);

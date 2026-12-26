@@ -6,9 +6,17 @@
 export const SIZES = ['sm', 'md', 'lg'] as const
 export type Size = (typeof SIZES)[number]
 
-export const VARIANTS = ['solid', 'soft', 'outline', 'ghost'] as const
+export const VARIANTS = [
+  'primary',
+  'secondary',
+  'tertiary',
+  'soft',
+  'outline',
+  'ghost',
+] as const
 export type Variant = (typeof VARIANTS)[number]
 
+/** Neutral baseline (`default`), primary brand emphasis (`accent`), and three status intents (`success`, `warning`, `danger`). */
 export const COLORS = [
   'default',
   'accent',

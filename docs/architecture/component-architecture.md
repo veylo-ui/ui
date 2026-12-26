@@ -132,7 +132,7 @@ flowchart TD
 | **布尔状态 Props** | `disabled`、`readonly`、`loading`、`required`、`open`、`invalid` | **禁止** React 风格的 `isDisabled`、`isLoading`、`isOpen` 等 `is*` 前缀 |
 | **双向绑定与非受控初值** | 主值 `v-model` ↔ `defaultValue`；辅助状态 `v-model:*` ↔ `default*`（如 `v-model:open` ↔ `defaultOpen`） | **禁止**同一状态在受控与非受控下出现不对称命名 |
 | **尺寸档位** | 严格收敛为 **`sm` / `md` / `lg`**（必要时可扩展整体紧凑态 `compact`） | **禁止**肆意膨胀过多内置尺寸档位；精细尺寸调整交由组件局部 CSS 变量 |
-| **外观变体与语义色** | 外观变体（`solid` / `soft` / `outline` / `ghost`）；语义色（`default` / `accent` / `success` / `warning` / `danger`） | **禁止**跨组件出现同义异名（如按钮叫 `type="primary"` 标签叫 `color="brand"`） |
+| **外观变体与语义色** | 外观变体（`primary` / `secondary` / `tertiary` / `soft` / `outline` / `ghost`，对齐 HeroUI v3 层次哲学）；语义色（`default` 中性色 / `accent` 品牌主强调色 / `success` / `warning` / `danger`，不设 `info`） | **禁止**跨组件出现同义异名（如按钮叫 `type="primary"` 标签叫 `color="brand"`）或堆砌 `info` 等管理后台冗余色板 |
 
 ### 3.5 `Field` 零代码污染表单协同契约
 

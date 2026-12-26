@@ -13,19 +13,21 @@
     --overlay: oklch(100% 0 0);
     --overlay-foreground: oklch(18% 0.012 260);
 
-    /* Primary Accent */
+    /* Neutral Baseline Color (also handles neutral/informational intent) */
+    --default: oklch(93.5% 0.005 260);
+    --default-foreground: oklch(18% 0.012 260);
+
+    /* Primary Brand Accent */
     --accent: oklch(54% 0.21 262);
     --accent-foreground: oklch(99% 0.005 262);
 
-    /* Semantic Status Colors (Paired with -foreground) */
+    /* Three Semantic Status Colors (Paired with -foreground; no bloated `info` palette) */
     --success: oklch(58% 0.165 150);
     --success-foreground: oklch(99% 0.005 150);
     --warning: oklch(72% 0.165 75);
     --warning-foreground: oklch(22% 0.03 75);
     --danger: oklch(57% 0.215 25);
     --danger-foreground: oklch(99% 0.005 25);
-    --info: oklch(58% 0.175 235);
-    --info-foreground: oklch(99% 0.005 235);
 
     /* Structural Neutrals */
     --muted: oklch(48% 0.014 260);
@@ -72,19 +74,21 @@
     --overlay: oklch(22% 0.013 260);
     --overlay-foreground: oklch(96% 0.006 260);
 
-    /* Primary Accent */
+    /* Neutral Baseline Color (Dark Mode) */
+    --default: oklch(26% 0.012 260);
+    --default-foreground: oklch(96% 0.006 260);
+
+    /* Primary Brand Accent */
     --accent: oklch(65% 0.2 262);
     --accent-foreground: oklch(15% 0.015 262);
 
-    /* Semantic Status Colors */
+    /* Three Semantic Status Colors */
     --success: oklch(68% 0.165 150);
     --success-foreground: oklch(15% 0.02 150);
     --warning: oklch(78% 0.16 78);
     --warning-foreground: oklch(18% 0.03 78);
     --danger: oklch(65% 0.21 25);
     --danger-foreground: oklch(98% 0.005 25);
-    --info: oklch(68% 0.165 235);
-    --info-foreground: oklch(15% 0.02 235);
 
     /* Structural Neutrals */
     --muted: oklch(69% 0.014 260);
