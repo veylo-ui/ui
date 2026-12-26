@@ -1,0 +1,48 @@
+{
+  "name": "@veylo-ui/nuxt",
+  "type": "module",
+  "version": "0.1.0-alpha.0",
+  "description": "Official Nuxt 4 module for Veylo UI (@veylo-ui/vue & @veylo-ui/flux).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/veylo-ui/ui.git",
+    "directory": "packages/nuxt"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/module.d.mts",
+      "import": "./dist/module.mjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "nuxt-module-build build",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@veylo-ui/flux": "workspace:*",
+    "@veylo-ui/styles": "workspace:*",
+    "@veylo-ui/vue": "workspace:*",
+    "nuxt": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@veylo-ui/flux": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@nuxt/kit": "catalog:"
+  },
+  "devDependencies": {
+    "@nuxt/module-builder": "catalog:",
+    "@nuxt/schema": "catalog:",
+    "@veylo-ui/styles": "workspace:*",
+    "@veylo-ui/vue": "workspace:*",
+    "nuxt": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,23 @@
+import { defineConfig } from 'tsdown'
+import Vue from 'unplugin-vue/rolldown'
+
+export default defineConfig({
+  entry: [
+    'src/index.ts',
+    'src/composables/index.ts',
+    'src/types/index.ts',
+    'src/symbols.ts',
+  ],
+  format: ['esm'],
+  dts: {
+    tsc: {
+      vue: true,
+    },
+  },
+  plugins: [
+    Vue({ isProduction: true }),
+  ],
+  clean: true,
+  sourcemap: true,
+  fixedExtension: true,
+})

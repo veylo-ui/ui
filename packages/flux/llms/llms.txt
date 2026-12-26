@@ -1,0 +1,9 @@
+# Veylo Flux (`@veylo-ui/flux`) — AI Streaming Suite Quick Index
+
+> Protocol-neutral streaming AI interaction components for Vue 3.5+ / Nuxt 4+ sharing 100% of Veylo UI design tokens and `@ui-sdk` primitives.
+
+## v1.0 MVP Roadmap
+- `Conversation` — 3-state sticky-scroll container (`Sticky` / `Detached` / `Re-attach`)
+- `Message` — Streaming message bubble with frozen history blocks & pluggable Markdown/Shiki
+- `Reasoning` — Auto-expand / timed auto-collapse reasoning disclosure panel
+- `PromptInput` — Multimodal prompt composer with strict CJK IME `isComposing` guard

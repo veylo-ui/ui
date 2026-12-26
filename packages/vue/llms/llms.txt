@@ -1,0 +1,28 @@
+# Veylo UI (`@veylo-ui/vue`) — AI Quick Index (`llms.txt`)
+
+> Vue 3.5+ / Nuxt 4+ high-aesthetic, ready-to-use, AI-Native UI library built on `@ui-sdk/vue` and Tailwind CSS v4.
+
+## Quick Setup
+
+1. Install: `pnpm add @veylo-ui/vue @veylo-ui/styles` (Nuxt 4: add `@veylo-ui/nuxt`).
+2. CSS entry (Tailwind CSS v4):
+   ```css
+   @import "tailwindcss";
+   @import "@veylo-ui/styles";
+   ```
+
+## Core Rules (Non-Negotiable)
+
+- **Prefix-free PascalCase**: Write `<Button>`, `<Select>`, `<Dialog>` in Vue templates (never lowercase HTML collisions, never React dot syntax like `Select.Root`).
+- **Low-hallucination props**: No `is*` prefixes (`disabled`, `loading`, `open`, `invalid`, `readonly`, `required`); sizes strictly `sm` | `md` | `lg`; variants `solid` | `soft` | `outline` | `ghost`; colors `default` | `accent` | `success` | `warning` | `danger`.
+- **Dual-track naming**: Use main name (`Modal`, `Select`, `Dialog`) for 80% ready-to-use ergonomics; switch to `*Root` (`ModalRoot`, `SelectRoot`, `DialogRoot`) + parts for deep composition.
+- **Polymorphism**: Never use `as` or `asChild`; always use the `#render="{ props }"` scoped slot (`v-bind="props"`). Combine multiple triggers via `composeProps`.
+- **Primitive values**: Core `v-model` binds primitive keys (`string | number` or arrays); full option objects are provided in `@select`/`@change` payloads and slots.
+- **Template-first imperative UI**: No JSX / `h()` in public APIs. Use `useToast()` / `useDialog()` / `useDrawer()` (plain data, local `<*Content>` template, or root named template).
+- **Native Top Layer & Presence**: Overlays render in-place via Top Layer (guard generic parent child selectors with `:not([popover])`); animate with `data-starting-style` / `data-ending-style` (never `data-closed`).
+
+## Component Micro-Cards
+
+| Component | When to Use | Card Path |
+| :--- | :--- | :--- |
+| *(Phase 0 skeleton — touchstone component micro-cards will be registered here with each RFC)* | — | `./llms/components/` |

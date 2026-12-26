@@ -1,0 +1,38 @@
+/* Base Reset Layer — restrained global baseline without polluting host typography */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    border-color: var(--border);
+  }
+
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--accent-soft-foreground);
+  }
+
+  /* Accessibility global reduced-motion fallback (sole allowed !important exception) */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --duration-micro: 0.01ms;
+      --duration-overlay: 0.01ms;
+      --duration-panel: 0.01ms;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
