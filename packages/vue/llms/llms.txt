@@ -14,7 +14,7 @@
 ## Core Rules (Non-Negotiable)
 
 - **Prefix-free PascalCase**: Write `<Button>`, `<Select>`, `<Dialog>` in Vue templates (never lowercase HTML collisions, never React dot syntax like `Select.Root`).
-- **Low-hallucination props**: No `is*` prefixes (`disabled`, `loading`, `open`, `invalid`, `readonly`, `required`); sizes strictly `sm` | `md` | `lg`; variants `primary` | `secondary` | `tertiary` | `soft` | `outline` | `ghost`; colors `default` (neutral) | `accent` | `success` | `warning` | `danger`.
+- **Low-hallucination props**: No `is*` prefixes (`disabled`, `loading`, `open`, `invalid`, `readonly`, `required`); sizes strictly `sm` | `md` | `lg`; governed variants `primary` | `secondary` | `tertiary` | `soft` | `outline` | `ghost` (`primary` mandatory, `secondary`/`tertiary` recommended, `soft`/`outline`/`ghost` optional per component); colors `default` (explicit neutral gray/surface, NOT an omitted-prop fallback) | `accent` | `success` | `warning` | `danger` (leave `color` omitted to use each variant's own default colors; feedback APIs like `toast.info()` map visually to `--default`).
 - **Dual-track naming**: Use main name (`Modal`, `Select`, `Dialog`) for 80% ready-to-use ergonomics; switch to `*Root` (`ModalRoot`, `SelectRoot`, `DialogRoot`) + parts for deep composition.
 - **Polymorphism**: Never use `as` or `asChild`; always use the `#render="{ props }"` scoped slot (`v-bind="props"`). Combine multiple triggers via `composeProps`.
 - **Primitive values**: Core `v-model` binds primitive keys (`string | number` or arrays); full option objects are provided in `@select`/`@change` payloads and slots.

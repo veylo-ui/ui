@@ -132,7 +132,12 @@ flowchart TD
 | **布尔状态 Props** | `disabled`、`readonly`、`loading`、`required`、`open`、`invalid` | **禁止** React 风格的 `isDisabled`、`isLoading`、`isOpen` 等 `is*` 前缀 |
 | **双向绑定与非受控初值** | 主值 `v-model` ↔ `defaultValue`；辅助状态 `v-model:*` ↔ `default*`（如 `v-model:open` ↔ `defaultOpen`） | **禁止**同一状态在受控与非受控下出现不对称命名 |
 | **尺寸档位** | 严格收敛为 **`sm` / `md` / `lg`**（必要时可扩展整体紧凑态 `compact`） | **禁止**肆意膨胀过多内置尺寸档位；精细尺寸调整交由组件局部 CSS 变量 |
-| **外观变体与语义色** | 外观变体（`primary` / `secondary` / `tertiary` / `soft` / `outline` / `ghost`，对齐 HeroUI v3 层次哲学）；语义色（`default` 中性色 / `accent` 品牌主强调色 / `success` / `warning` / `danger`，不设 `info`） | **禁止**跨组件出现同义异名（如按钮叫 `type="primary"` 标签叫 `color="brand"`）或堆砌 `info` 等管理后台冗余色板 |
+| **外观变体（受控词表全集）** | `primary` / `secondary` / `tertiary`（视觉层级三件套）+ `soft` / `outline` / `ghost`（表面材质扩展） | **禁止**跨组件同义异名（如 `type="primary"`）；新增全局变体词（如 `fade`/`shadow`）前必须先更新架构规范与公共 `VARIANTS` |
+| **语义色与 `default` 定界** | `default`（中性基础色，对应 `--default`，**不是**未传 `color` 时的默认占位符）/ `accent`（品牌主强调色）/ `success` / `warning` / `danger` | **禁止**设 `--info` 色彩令牌（但反馈 API 如 `toast.info()` 可保留，视觉映射至 `--default`）；**禁止**在组件中强设默认 `color` Prop（未传时保持 `undefined`，由 `.{component}--{variant}` 自身决定默认色彩） |
+
+#### 外观变体分层实施纪律与 Variant/Color 解耦约定
+1. **三档实施梯度**：凡支持 `variant` 维度的组件，**必须（MUST）**实现 `primary`（不可跳过）；**推荐（SHOULD）**尽量完整提供 `primary` / `secondary` / `tertiary` 三件套以覆盖克制且够用的视觉层级；`soft` / `outline` / `ghost` 为**按需扩展（OPTIONAL）**，各组件在 TS 中通过 `Extract<Variant, ...>` 收窄自身实际支持的子集（不强迫每个组件凑齐全部 6 档）。
+2. **Variant 自足、Color 显式覆盖**：`primary`/`secondary`/`tertiary` 表达贯穿全库的视觉权重层级，各组件按自身定位诠释外观（不要求不同组件死板套用同一色彩公式）；每个 `.{component}--{variant}` 在 CSS 中写入自身默认色彩，组件 `color` Prop 默认保持 `undefined`，仅在业务显式传入 `color` 时追加 `.{component}--{color}` 覆盖色板变量。
 
 ### 3.5 `Field` 零代码污染表单协同契约
 

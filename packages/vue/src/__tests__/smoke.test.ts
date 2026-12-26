@@ -22,7 +22,7 @@ describe('@veylo-ui/vue foundation', () => {
     expect(typeof CONFIG_CONTEXT_KEY).toBe('symbol')
   })
 
-  it('composes pure BEM classes via tailwind-variants/lite without tailwind-merge', () => {
+  it('composes pure BEM classes via tailwind-variants/lite with omitted color staying undefined', () => {
     const buttonVariants = tv({
       base: 'button',
       variants: {
@@ -39,6 +39,13 @@ describe('@veylo-ui/vue foundation', () => {
           outline: 'button--outline',
           ghost: 'button--ghost',
         },
+        color: {
+          default: 'button--default',
+          accent: 'button--accent',
+          success: 'button--success',
+          warning: 'button--warning',
+          danger: 'button--danger',
+        },
       },
       defaultVariants: {
         size: 'md',
@@ -46,7 +53,11 @@ describe('@veylo-ui/vue foundation', () => {
       },
     })
 
+    // When `color` is omitted, no `--{color}` class is emitted; `.button--{variant}` owns its own default colors.
     expect(buttonVariants()).toBe('button button--md button--primary')
-    expect(buttonVariants({ size: 'sm', variant: 'ghost' })).toBe('button button--sm button--ghost')
+    expect(buttonVariants({ variant: 'outline' })).toBe('button button--md button--outline')
+    expect(buttonVariants({ size: 'sm', variant: 'outline', color: 'danger' })).toBe(
+      'button button--sm button--outline button--danger',
+    )
   })
 })
