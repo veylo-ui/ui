@@ -36,6 +36,9 @@ catalogs:
     '@ui-sdk/vue':
       specifier: 0.1.0-beta.26
       version: 0.1.0-beta.26
+    '@vue/compiler-dom':
+      specifier: ^3.5.48
+      version: 3.5.48
     better-sqlite3:
       specifier: ^13.2.0
       version: 13.2.0
@@ -95,6 +98,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.5
+      '@veylo-ui/internal-shared':
+        specifier: workspace:*
+        version: link:internal/shared
       eslint:
         specifier: 'catalog:'
         version: 10.17.0(jiti@2.7.0)
@@ -158,7 +164,14 @@ importers:
         version: 3.4.4(typescript@5.9.3)
 
   internal/shared:
+    dependencies:
+      '@vue/compiler-dom':
+        specifier: 'catalog:'
+        version: 3.5.48
     devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
       typescript:
         specifier: 'catalog:'
         version: 5.9.3

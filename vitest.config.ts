@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config'
+import { svgIcon } from './internal/shared/src/svg-icon.ts'
 
 export default defineConfig({
   test: {
@@ -20,6 +21,9 @@ export default defineConfig({
         },
       },
       {
+        plugins: [
+          svgIcon(),
+        ],
         test: {
           name: 'vue',
           root: './packages/vue',
@@ -28,6 +32,9 @@ export default defineConfig({
         },
       },
       {
+        plugins: [
+          svgIcon(),
+        ],
         test: {
           name: 'flux',
           root: './packages/flux',

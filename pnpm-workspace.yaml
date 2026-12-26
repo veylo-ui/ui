@@ -10,6 +10,7 @@ catalog:
 
   # Core frameworks & Nuxt ecosystem
   vue: ^3.5.48
+  '@vue/compiler-dom': ^3.5.48
   nuxt: ^4.7.1
   '@nuxt/content': ^3.17.1
   better-sqlite3: ^13.2.0

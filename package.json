@@ -24,6 +24,7 @@
     "@antfu/eslint-config": "catalog:",
     "@changesets/cli": "catalog:",
     "@types/node": "catalog:",
+    "@veylo-ui/internal-shared": "workspace:*",
     "eslint": "catalog:",
     "stylelint": "catalog:",
     "stylelint-config-standard": "catalog:",
