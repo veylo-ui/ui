@@ -1,3 +1,4 @@
+import { svgIcon } from '@veylo-ui/internal-shared/svg-icon'
 import { defineConfig } from 'tsdown'
 import Vue from 'unplugin-vue/rolldown'
 
@@ -15,6 +16,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    svgIcon(),
     Vue({ isProduction: true }),
   ],
   clean: true,

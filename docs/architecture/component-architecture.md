@@ -263,8 +263,8 @@ flowchart TD
 
 ### 7.2 内置无状态函数式图标三层体系
 
-- **实现范式（零 `h()` 繁琐手写、零 JSX）**：优先采用**纯 `.svg` 源文件 + 构建期编译为无组件实例的 Vue 3 纯函数式组件**（充分享受 Vue 3 静态提升，天然透传 `attrs` 与 `data-icon-*` 状态标记）；若内置图标严格控制在 20 个以内，亦可选用“单一极简函数式 SVG 渲染工厂 + 纯路径数据字典”。
-- **三层可替换闭环**：① 默认内置极简纯函数 SVG 图标 → ② 通过 `ConfigProvider` 支持全库默认图标映射一键全局替换 → ③ 每个含内置图标的组件开放对应具名插槽支持单实例精准覆写。
+- **唯一实现范式（零 JSX、零手写 `h()`）**：内置图标统一以**纯 `.svg` 源文件**存放（如 `src/icons/svg/*.svg`），通过共享构建期插件（`@veylo-ui/internal-shared/svg-icon` 导出的 `svgIcon()`）借助 `@vue/compiler-dom`（开启 `hoistStatic: true`）直接编译为**无组件实例的 Vue 3 纯函数式组件**——子节点 100% 享受静态节点提升，根 `<svg>` 自动合并透传调用方 `class`、`style`、`aria-*` 与 `data-icon-*` 状态属性，且对外导出显式标注 `FunctionalComponent<SVGAttributes>` 保障 `.d.mts` 零泄漏。
+- **三层可替换闭环**：① 默认内置纯函数 SVG 图标 → ② 通过 `ConfigProvider` 支持全库默认图标映射一键全局替换 → ③ 每个含内置图标的组件开放对应具名插槽支持单实例精准覆写。
 
 ### 7.3 全球化（i18n / Locale / RTL）与 `ConfigProvider`
 
