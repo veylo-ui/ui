@@ -10,7 +10,7 @@ Always follow these 5 mandatory rules when generating or modifying code that con
 ## 1. Zero React / Cross-Library Syntax
 - Always write prefix-free **PascalCase** Vue component tags (`<Button>`, `<Select>`, `<Dialog>`).
 - **Never** generate `isDisabled`, `isLoading`, `isOpen`, `Select.Root`, `asChild`, `as`, or upstream engine props like `vaulProps`.
-- Use only the canonical vocabulary: `disabled`, `readonly`, `loading`, `required`, `open`, `invalid`; sizes `sm | md | lg`; variants `solid | soft | outline | ghost`; colors `default | accent | success | warning | danger`.
+- Use only the canonical vocabulary: `disabled`, `readonly`, `loading`, `required`, `open`, `invalid`; sizes `sm | md | lg`; governed variants `primary | secondary | tertiary | soft | outline | ghost` (components implement subsets starting with mandatory `primary`); colors `default | accent | success | warning | danger` (`default` means explicit neutral `--default`, NOT omitted-prop default — leave `color` omitted so each variant applies its own default color; feedback APIs like `toast.info()` map visually to `--default`).
 
 ## 2. Template-First Imperative Services (No JSX / `h()`)
 - Never pass JSX or raw `h()` VNodes into Veylo UI APIs.

@@ -6,9 +6,30 @@
 export const SIZES = ['sm', 'md', 'lg'] as const
 export type Size = (typeof SIZES)[number]
 
-export const VARIANTS = ['solid', 'soft', 'outline', 'ghost'] as const
+/**
+ * Governed appearance variant registry across the library.
+ * - `primary`: MUST be implemented by any component exposing `variant`.
+ * - `primary` / `secondary` / `tertiary`: SHOULD be implemented as the visual hierarchy trio.
+ * - `soft` / `outline` / `ghost`: OPTIONAL material variants; components narrow via `Extract<Variant, ...>`.
+ */
+export const VARIANTS = [
+  'primary',
+  'secondary',
+  'tertiary',
+  'soft',
+  'outline',
+  'ghost',
+] as const
 export type Variant = (typeof VARIANTS)[number]
 
+/**
+ * Semantic color override registry:
+ * - `default`: explicit neutral grayscale/surface color (`--default`), NOT an omitted-prop placeholder.
+ * - `accent`: primary brand emphasis color (`--accent`).
+ * - `success` / `warning` / `danger`: three business status colors (feedback APIs like `toast.info()` map visually to `--default`).
+ *
+ * Components leave `color` as `undefined` by default so each `.{component}--{variant}` defines its own natural default colors.
+ */
 export const COLORS = [
   'default',
   'accent',
