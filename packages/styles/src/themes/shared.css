@@ -1,0 +1,64 @@
+/* Layer 2: Computed Semantic Tokens, Z-Index Ladder & Motion Scales (styles-architecture.md §3.3-3.4) */
+@layer theme {
+  :root,
+  .light,
+  .dark,
+  [data-theme] {
+    /* Four-tier Surface Elevation */
+    --surface-secondary: color-mix(in oklch, var(--surface), var(--mix-surface-target) 3%);
+    --surface-tertiary: color-mix(in oklch, var(--surface), var(--mix-surface-target) 6%);
+    --surface-quaternary: color-mix(in oklch, var(--surface), var(--mix-surface-target) 10%);
+
+    /* Accent Computed States */
+    --accent-hover: color-mix(in oklch, var(--accent), var(--mix-hover-target) var(--mix-hover-weight));
+    --accent-active: color-mix(in oklch, var(--accent), var(--mix-active-target) var(--mix-active-weight));
+    --accent-soft: color-mix(in oklch, var(--accent) var(--mix-soft-weight), var(--mix-soft-base));
+    --accent-soft-foreground: var(--accent);
+
+    /* Success Computed States */
+    --success-hover: color-mix(in oklch, var(--success), var(--mix-hover-target) var(--mix-hover-weight));
+    --success-soft: color-mix(in oklch, var(--success) var(--mix-soft-weight), var(--mix-soft-base));
+    --success-soft-foreground: var(--success);
+
+    /* Warning Computed States */
+    --warning-hover: color-mix(in oklch, var(--warning), var(--mix-hover-target) var(--mix-hover-weight));
+    --warning-soft: color-mix(in oklch, var(--warning) var(--mix-soft-weight), var(--mix-soft-base));
+    --warning-soft-foreground: var(--warning);
+
+    /* Danger Computed States */
+    --danger-hover: color-mix(in oklch, var(--danger), var(--mix-hover-target) var(--mix-hover-weight));
+    --danger-soft: color-mix(in oklch, var(--danger) var(--mix-soft-weight), var(--mix-soft-base));
+    --danger-soft-foreground: var(--danger);
+
+    /* Info Computed States */
+    --info-hover: color-mix(in oklch, var(--info), var(--mix-hover-target) var(--mix-hover-weight));
+    --info-soft: color-mix(in oklch, var(--info) var(--mix-soft-weight), var(--mix-soft-base));
+    --info-soft-foreground: var(--info);
+
+    /* Geometry Scale */
+    --radius-sm: calc(var(--radius) * 0.65);
+    --radius-md: var(--radius);
+    --radius-lg: calc(var(--radius) * 1.4);
+    --radius-xl: calc(var(--radius) * 2);
+    --radius-full: 9999px;
+
+    /* 5-Level Z-Index Ladder (styles-architecture.md §3.4) */
+    --z-base: 10;
+    --z-sticky: 20;
+    --z-popover: 30;
+    --z-modal: 40;
+    --z-toast: 50;
+
+    /* 3-Tier Motion Rhythm (styles-architecture.md §3.4) */
+    --duration-micro: 150ms;
+    --duration-overlay: 200ms;
+    --duration-panel: 280ms;
+    --ease-micro: cubic-bezier(0.2, 0, 0, 1);
+    --ease-overlay: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-panel: cubic-bezier(0.32, 0.72, 0, 1);
+
+    /* Focus Ring Tokens */
+    --focus-ring-width: 2px;
+    --focus-ring-offset: 2px;
+  }
+}

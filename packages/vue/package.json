@@ -1,0 +1,59 @@
+{
+  "name": "@veylo-ui/vue",
+  "type": "module",
+  "version": "0.1.0-alpha.0",
+  "description": "High-aesthetic, ready-to-use, AI-Native Vue 3.5+ UI component library built on @ui-sdk/vue.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/veylo-ui/ui.git",
+    "directory": "packages/vue"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./composables": {
+      "types": "./dist/composables/index.d.mts",
+      "import": "./dist/composables/index.mjs"
+    },
+    "./types": {
+      "types": "./dist/types/index.d.mts",
+      "import": "./dist/types/index.mjs"
+    },
+    "./symbols": {
+      "types": "./dist/symbols.d.mts",
+      "import": "./dist/symbols.mjs"
+    },
+    "./llms.txt": "./llms/llms.txt",
+    "./llms/*": "./llms/*"
+  },
+  "files": [
+    "dist",
+    "llms"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "peerDependencies": {
+    "vue": ">=3.5.0"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/vue": "catalog:",
+    "@veylo-ui/primitives": "workspace:*",
+    "@veylo-ui/styles": "workspace:*",
+    "tailwind-variants": "catalog:"
+  },
+  "devDependencies": {
+    "@veylo-ui/internal-shared": "workspace:*",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "unplugin-vue": "catalog:",
+    "vue": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

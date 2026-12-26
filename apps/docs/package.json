@@ -1,0 +1,29 @@
+{
+  "name": "@veylo-ui/docs",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "nuxt:prepare": "nuxt prepare",
+    "typecheck": "nuxt prepare && nuxt typecheck"
+  },
+  "dependencies": {
+    "@nuxt/content": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "@veylo-ui/flux": "workspace:*",
+    "@veylo-ui/nuxt": "workspace:*",
+    "@veylo-ui/styles": "workspace:*",
+    "@veylo-ui/vue": "workspace:*",
+    "better-sqlite3": "catalog:",
+    "nuxt": "catalog:",
+    "tailwindcss": "catalog:",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "@veylo-ui/primitives",
+  "type": "module",
+  "version": "0.1.0-alpha.0",
+  "description": "Framework-agnostic headless primitives built on @ui-sdk/core for Veylo UI.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/veylo-ui/ui.git",
+    "directory": "packages/primitives"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "catalog:"
+  },
+  "devDependencies": {
+    "tsdown": "catalog:",
+    "typescript": "catalog:"
+  }
+}

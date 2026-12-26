@@ -1,0 +1,35 @@
+{
+  "name": "veylo-ui-monorepo",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@10.27.0",
+  "engines": {
+    "node": ">=22.18.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "build": "pnpm --filter \"./packages/*\" --filter \"./internal/*\" build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "lint:styles": "stylelint \"packages/styles/src/**/*.css\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "docs:dev": "pnpm --filter @veylo-ui/docs dev",
+    "docs:build": "pnpm --filter @veylo-ui/docs build",
+    "check": "pnpm build && pnpm typecheck && pnpm lint:styles && pnpm lint && pnpm test",
+    "changeset": "changeset"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "catalog:",
+    "@changesets/cli": "catalog:",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "stylelint": "catalog:",
+    "stylelint-config-standard": "catalog:",
+    "stylelint-use-logical-spec": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

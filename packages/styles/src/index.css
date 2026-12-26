@@ -1,0 +1,10 @@
+/* Veylo UI — Master Cascade Order Contract (styles-architecture.md §2.2) */
+@layer theme, base, components, utilities;
+
+@import "@ui-sdk/core/layer.css";
+@import "./themes/default.css";
+@import "./themes/shared.css";
+@import "./themes/tailwind.css";
+@import "./base/reset.css";
+@import "./components/index.css";
+@import "./utilities/index.css";

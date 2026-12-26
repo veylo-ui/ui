@@ -1,0 +1,47 @@
+{
+  "name": "@veylo-ui/flux",
+  "type": "module",
+  "version": "0.1.0-alpha.0",
+  "description": "Protocol-neutral streaming AI interaction components for Veylo UI (Conversation, Message, Reasoning, PromptInput).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/veylo-ui/ui.git",
+    "directory": "packages/flux"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./llms.txt": "./llms/llms.txt",
+    "./llms/*": "./llms/*"
+  },
+  "files": [
+    "dist",
+    "llms"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "peerDependencies": {
+    "vue": ">=3.5.0"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/vue": "catalog:",
+    "@veylo-ui/primitives": "workspace:*",
+    "@veylo-ui/styles": "workspace:*",
+    "@veylo-ui/vue": "workspace:*"
+  },
+  "devDependencies": {
+    "@veylo-ui/internal-shared": "workspace:*",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "unplugin-vue": "catalog:",
+    "vue": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

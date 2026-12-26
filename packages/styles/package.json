@@ -1,0 +1,39 @@
+{
+  "name": "@veylo-ui/styles",
+  "type": "module",
+  "version": "0.1.0-alpha.0",
+  "description": "OKLCH design tokens, modern pure CSS components, and Tailwind CSS v4 theme mappings for Veylo UI.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/veylo-ui/ui.git",
+    "directory": "packages/styles"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./dist/index.css",
+    "./index.css": "./dist/index.css",
+    "./themes/default": "./dist/themes/default.css",
+    "./themes/shared": "./dist/themes/shared.css",
+    "./themes/tailwind": "./dist/themes/tailwind.css",
+    "./base": "./dist/base/reset.css",
+    "./utilities": "./dist/utilities/index.css",
+    "./components": "./dist/components/index.css",
+    "./components/*": "./dist/components/*.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node ./scripts/build.mjs",
+    "typecheck": "node -e \"console.log('@veylo-ui/styles: pure CSS package, no TS check required')\""
+  },
+  "dependencies": {
+    "@ui-sdk/core": "catalog:"
+  },
+  "devDependencies": {
+    "lightningcss": "catalog:"
+  }
+}

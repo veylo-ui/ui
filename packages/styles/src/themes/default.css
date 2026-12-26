@@ -1,0 +1,110 @@
+/* Layer 1: Base Tokens — OKLCH Light & Dark Theme Primitives (styles-architecture.md §3.1-3.2) */
+@layer theme {
+  :root,
+  .light,
+  [data-theme="light"] {
+    color-scheme: light;
+
+    /* Canvas & Dual-track Surfaces (Surface vs Overlay) */
+    --background: oklch(98.5% 0.002 260);
+    --foreground: oklch(18% 0.012 260);
+    --surface: oklch(100% 0 0);
+    --surface-foreground: oklch(18% 0.012 260);
+    --overlay: oklch(100% 0 0);
+    --overlay-foreground: oklch(18% 0.012 260);
+
+    /* Primary Accent */
+    --accent: oklch(54% 0.21 262);
+    --accent-foreground: oklch(99% 0.005 262);
+
+    /* Semantic Status Colors (Paired with -foreground) */
+    --success: oklch(58% 0.165 150);
+    --success-foreground: oklch(99% 0.005 150);
+    --warning: oklch(72% 0.165 75);
+    --warning-foreground: oklch(22% 0.03 75);
+    --danger: oklch(57% 0.215 25);
+    --danger-foreground: oklch(99% 0.005 25);
+    --info: oklch(58% 0.175 235);
+    --info-foreground: oklch(99% 0.005 235);
+
+    /* Structural Neutrals */
+    --muted: oklch(48% 0.014 260);
+    --border: oklch(89% 0.008 260);
+    --separator: oklch(92% 0.006 260);
+    --focus: var(--accent);
+
+    /* Disabled Immunity Opacity (styles-architecture.md §2.2) */
+    --disabled-opacity: 0.48;
+
+    /* Color-mix Symmetry Parameters (Light Mode) */
+    --mix-surface-target: oklch(20% 0.012 260);
+    --mix-hover-target: oklch(15% 0.01 260);
+    --mix-active-target: oklch(10% 0.01 260);
+    --mix-soft-base: var(--surface);
+    --mix-hover-weight: 8%;
+    --mix-active-weight: 14%;
+    --mix-soft-weight: 12%;
+
+    /* Base Typography & Geometry */
+    --font-sans: "Inter", system-ui, "Segoe UI", roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, menlo, consolas, monospace;
+    --radius: 0.625rem;
+    --space-unit: 0.25rem;
+
+    /* Shadows */
+    --shadow-surface:
+      0 1px 2px 0 oklch(15% 0.01 260 / 5%),
+      0 1px 1px -1px oklch(15% 0.01 260 / 4%);
+    --shadow-overlay:
+      0 10px 30px -8px oklch(15% 0.015 260 / 14%),
+      0 4px 12px -4px oklch(15% 0.015 260 / 8%);
+  }
+
+  .dark,
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Canvas & Dual-track Surfaces (Overlay distinctly lifted in dark mode) */
+    --background: oklch(14% 0.01 260);
+    --foreground: oklch(96% 0.006 260);
+    --surface: oklch(18% 0.011 260);
+    --surface-foreground: oklch(96% 0.006 260);
+    --overlay: oklch(22% 0.013 260);
+    --overlay-foreground: oklch(96% 0.006 260);
+
+    /* Primary Accent */
+    --accent: oklch(65% 0.2 262);
+    --accent-foreground: oklch(15% 0.015 262);
+
+    /* Semantic Status Colors */
+    --success: oklch(68% 0.165 150);
+    --success-foreground: oklch(15% 0.02 150);
+    --warning: oklch(78% 0.16 78);
+    --warning-foreground: oklch(18% 0.03 78);
+    --danger: oklch(65% 0.21 25);
+    --danger-foreground: oklch(98% 0.005 25);
+    --info: oklch(68% 0.165 235);
+    --info-foreground: oklch(15% 0.02 235);
+
+    /* Structural Neutrals */
+    --muted: oklch(69% 0.014 260);
+    --border: oklch(29% 0.013 260);
+    --separator: oklch(25% 0.011 260);
+    --focus: var(--accent);
+
+    /* Color-mix Symmetry Parameters (Dark Mode) */
+    --mix-surface-target: oklch(100% 0 0);
+    --mix-hover-target: oklch(100% 0 0);
+    --mix-active-target: oklch(100% 0 0);
+    --mix-soft-base: var(--surface);
+    --mix-hover-weight: 10%;
+    --mix-active-weight: 16%;
+    --mix-soft-weight: 18%;
+
+    /* Shadows */
+    --shadow-surface: 0 1px 2px 0 oklch(0% 0 0 / 28%);
+    --shadow-overlay:
+      0 16px 40px -8px oklch(0% 0 0 / 52%),
+      0 4px 16px -4px oklch(0% 0 0 / 36%);
+  }
+}
