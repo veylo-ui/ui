@@ -46,8 +46,13 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
   setup(options, nuxt) {
     const prefix = options.prefix ?? ''
 
-    if (options.css && !nuxt.options.css.includes('@veylo-ui/styles'))
-      nuxt.options.css.push('@veylo-ui/styles')
+    if (options.css) {
+      if (!nuxt.options.css.includes('@veylo-ui/styles/layer.css'))
+        nuxt.options.css.unshift('@veylo-ui/styles/layer.css')
+
+      if (!nuxt.options.css.includes('@veylo-ui/styles'))
+        nuxt.options.css.push('@veylo-ui/styles')
+    }
 
     for (const name of VUE_COMPONENTS) {
       addComponent({

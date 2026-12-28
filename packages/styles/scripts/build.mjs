@@ -21,6 +21,7 @@ const targets = browserslistToTargets([
 // are preserved verbatim so Tailwind v4 can statically scan `@theme inline` and `@ui-sdk/core/layer.css`.
 const PASSTHROUGH_FILES = new Set([
   'index.css',
+  'layer.css',
   'themes/tailwind.css',
   'components/index.css',
 ])

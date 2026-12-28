@@ -1,0 +1,6 @@
+/*
+ * Veylo UI — Base Primitive Cascade Layer Entry
+ * Import BEFORE `@import "tailwindcss";` so `@layer ui-sdk` stays at the lowest
+ * cascade priority and provides SSR pre-hydration baseline rules.
+ */
+@import "@ui-sdk/core/layer.css";
