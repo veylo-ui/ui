@@ -1,4 +1,4 @@
-/* Layer 1: Base Tokens — HeroUI v3–Aligned OKLCH Light & Dark Theme Primitives (styles-architecture.md §3.1-3.2) */
+/* Layer 1: Base Tokens — Exact HeroUI v3 OKLCH Light & Dark Baseline (styles-architecture.md §3.1-3.3) */
 @layer theme {
   :root,
   .light,
@@ -10,11 +10,15 @@
     --foreground: oklch(21.03% 0.0059 285.89);
     --surface: oklch(100% 0 none);
     --surface-foreground: var(--foreground);
+    --surface-secondary: oklch(95.24% 0.0013 286.37);
+    --surface-secondary-foreground: var(--foreground);
+    --surface-tertiary: oklch(93.73% 0.0013 286.37);
+    --surface-tertiary-foreground: var(--foreground);
     --overlay: oklch(100% 0 none);
     --overlay-foreground: var(--foreground);
 
     /* Neutral Baseline Color (also handles neutral/informational intent) */
-    --default: oklch(94% 0.002 285.89);
+    --default: oklch(94% 0.001 286.375);
     --default-foreground: var(--foreground);
 
     /* Primary Brand Accent (HeroUI v3 signature blue) */
@@ -29,56 +33,74 @@
     --danger: oklch(65.32% 0.2328 25.74);
     --danger-foreground: oklch(99.11% 0 none);
 
+    /* Soft Tints & Contrast-Adjusted Soft Foregrounds (HeroUI v3 exact light-mode ratios) */
+    --default-soft: color-mix(in oklab, var(--default) 50%, transparent);
+    --default-soft-hover: color-mix(in oklab, var(--default) 60%, transparent);
+    --default-soft-foreground: var(--default-foreground);
+
+    --accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
+    --accent-soft-hover: color-mix(in oklab, var(--accent) 20%, transparent);
+    --accent-soft-foreground: color-mix(in oklab, var(--accent) 70%, var(--foreground) 30%);
+
+    --success-soft: color-mix(in oklab, var(--success) 15%, transparent);
+    --success-soft-hover: color-mix(in oklab, var(--success) 20%, transparent);
+    --success-soft-foreground: color-mix(in oklab, var(--success) 80%, var(--foreground) 60%);
+
+    --warning-soft: color-mix(in oklab, var(--warning) 15%, transparent);
+    --warning-soft-hover: color-mix(in oklab, var(--warning) 20%, transparent);
+    --warning-soft-foreground: color-mix(in oklab, var(--warning) 80%, var(--foreground) 70%);
+
+    --danger-soft: color-mix(in oklab, var(--danger) 15%, transparent);
+    --danger-soft-hover: color-mix(in oklab, var(--danger) 20%, transparent);
+    --danger-soft-foreground: color-mix(in oklab, var(--danger) 70%, var(--foreground) 40%);
+
+    /* Fill Tints (translucent inset tracks) */
+    --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+    --fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+
     /* Structural Neutrals */
     --muted: oklch(55.17% 0.0138 285.94);
-    --border: oklch(90% 0.004 285.89);
-    --separator: oklch(92% 0.004 285.89);
+    --border: oklch(90% 0.004 286.32);
+    --separator: oklch(92% 0.004 286.32);
     --focus: var(--accent);
 
-    /* Disabled Immunity Opacity (styles-architecture.md §2.2) */
-    --disabled-opacity: 0.48;
+    /* Disabled Immunity Opacity (HeroUI v3 exact) */
+    --disabled-opacity: 0.5;
 
-    /* Color-mix Symmetry Parameters (Light Mode — computed in `oklab` to avoid polar hue shift) */
-    --mix-surface-target: oklch(21.03% 0.0059 285.89);
-    --mix-hover-target: oklch(21.03% 0.0059 285.89);
-    --mix-active-target: oklch(21.03% 0.0059 285.89);
-    --mix-soft-fg-target: oklch(21.03% 0.0059 285.89);
-    --mix-hover-weight: 8%;
-    --mix-active-weight: 14%;
-    --mix-soft-weight: 14%;
-    --mix-soft-hover-weight: 20%;
-    --mix-soft-active-weight: 26%;
-    --mix-soft-fg-weight: 24%;
-
-    /* Base Typography & Geometry */
+    /* Base Typography & Geometry (HeroUI v3 exact: --radius: 0.5rem) */
     --font-sans: "Inter", system-ui, "Segoe UI", roboto, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, menlo, consolas, monospace;
-    --radius: 0.625rem;
+    --radius: 0.5rem;
     --space-unit: 0.25rem;
 
-    /* Shadows */
+    /* Shadows (HeroUI v3 exact 1px ring + subtle drop) */
     --shadow-surface:
-      0 1px 2px 0 oklch(15% 0.01 285.89 / 5%),
-      0 1px 1px -1px oklch(15% 0.01 285.89 / 4%);
+      0 0 0 1px rgb(0 0 0 / 4%),
+      0 1px 2px 0 rgb(0 0 0 / 4%);
     --shadow-overlay:
-      0 10px 30px -8px oklch(15% 0.015 285.89 / 14%),
-      0 4px 12px -4px oklch(15% 0.015 285.89 / 8%);
+      0 2px 8px 0 rgb(0 0 0 / 6%),
+      0 -6px 12px 0 rgb(0 0 0 / 3%),
+      0 14px 28px 0 rgb(0 0 0 / 8%);
   }
 
   .dark,
   [data-theme="dark"] {
     color-scheme: dark;
 
-    /* Canvas & Dual-track Surfaces (Overlay distinctly lifted in dark mode) */
-    --background: oklch(12% 0.005 285.82);
+    /* Canvas & Dual-track Surfaces (HeroUI v3 exact dark values) */
+    --background: oklch(12% 0.005 285.823);
     --foreground: oklch(99.11% 0 none);
     --surface: oklch(21.03% 0.0059 285.89);
     --surface-foreground: var(--foreground);
-    --overlay: oklch(25% 0.0065 285.89);
+    --surface-secondary: oklch(25.7% 0.0037 286.14);
+    --surface-secondary-foreground: var(--foreground);
+    --surface-tertiary: oklch(27.21% 0.0024 247.91);
+    --surface-tertiary-foreground: var(--foreground);
+    --overlay: oklch(21.03% 0.0059 285.89);
     --overlay-foreground: var(--foreground);
 
     /* Neutral Baseline Color (Dark Mode) */
-    --default: oklch(27.4% 0.006 286.03);
+    --default: oklch(27.4% 0.006 286.033);
     --default-foreground: var(--foreground);
 
     /* Primary Brand Accent */
@@ -93,28 +115,41 @@
     --danger: oklch(59.4% 0.1967 24.63);
     --danger-foreground: oklch(99.11% 0 none);
 
+    /* Soft Tints & Contrast-Adjusted Soft Foregrounds (HeroUI v3 exact dark-mode ratios) */
+    --default-soft: color-mix(in oklab, var(--default) 50%, transparent);
+    --default-soft-hover: color-mix(in oklab, var(--default) 60%, transparent);
+    --default-soft-foreground: var(--default-foreground);
+
+    --accent-soft: color-mix(in oklab, var(--accent) 12%, transparent);
+    --accent-soft-hover: color-mix(in oklab, var(--accent) 16%, transparent);
+    --accent-soft-foreground: color-mix(in oklab, var(--accent) 80%, var(--foreground) 30%);
+
+    --success-soft: color-mix(in oklab, var(--success) 12%, transparent);
+    --success-soft-hover: color-mix(in oklab, var(--success) 16%, transparent);
+    --success-soft-foreground: color-mix(in oklab, var(--success) 80%, var(--foreground) 30%);
+
+    --warning-soft: color-mix(in oklab, var(--warning) 12%, transparent);
+    --warning-soft-hover: color-mix(in oklab, var(--warning) 16%, transparent);
+    --warning-soft-foreground: color-mix(in oklab, var(--warning) 80%, var(--foreground) 30%);
+
+    --danger-soft: color-mix(in oklab, var(--danger) 15%, transparent);
+    --danger-soft-hover: color-mix(in oklab, var(--danger) 20%, transparent);
+    --danger-soft-foreground: color-mix(in oklab, var(--danger) 80%, var(--foreground) 30%);
+
+    /* Fill Tints (Dark Mode) */
+    --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+    --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+
     /* Structural Neutrals */
-    --muted: oklch(70.5% 0.015 286.07);
-    --border: oklch(28% 0.006 286.03);
-    --separator: oklch(25% 0.006 286.03);
+    --muted: oklch(70.5% 0.015 286.067);
+    --border: oklch(28% 0.006 286.033);
+    --separator: oklch(25% 0.006 286.033);
     --focus: var(--accent);
 
-    /* Color-mix Symmetry Parameters (Dark Mode) */
-    --mix-surface-target: oklch(100% 0 none);
-    --mix-hover-target: oklch(100% 0 none);
-    --mix-active-target: oklch(100% 0 none);
-    --mix-soft-fg-target: oklch(100% 0 none);
-    --mix-hover-weight: 10%;
-    --mix-active-weight: 16%;
-    --mix-soft-weight: 18%;
-    --mix-soft-hover-weight: 24%;
-    --mix-soft-active-weight: 30%;
-    --mix-soft-fg-weight: 10%;
-
-    /* Shadows */
-    --shadow-surface: 0 1px 2px 0 oklch(0% 0 none / 28%);
-    --shadow-overlay:
-      0 16px 40px -8px oklch(0% 0 none / 52%),
-      0 4px 16px -4px oklch(0% 0 none / 36%);
+    /* Shadows (HeroUI v3 exact dark-mode crisp edge highlight) */
+    --shadow-surface:
+      0 0 0 1px rgb(255 255 255 / 14%),
+      0 1px 2px 0 rgb(0 0 0 / 40%);
+    --shadow-overlay: 0 0 1px 0 rgb(255 255 255 / 30%) inset;
   }
 }
