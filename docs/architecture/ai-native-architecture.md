@@ -68,7 +68,7 @@ flowchart TD
 
 - **禁止**仅提供单一的数万字巨型全量文档喂给大模型，避免上下文爆炸、Token 浪费与注意力涣散引发幻觉。
 - **必须**构建两级渐进式 AI 文档结构，并**随 npm 包直接打包发布至包内文档目录**（确保 AI Agent 离线即可读取与当前安装版本 100% 一致的 API 事实）：
-  1. **入口索引文件（`llms.txt`）**：严格保持极精简篇幅，仅包含：① 库核心定位与 Tailwind v4（含 `@ui-sdk/core/layer.css`） / Nuxt 极速接入步骤；② **全库核心铁律摘要**（大驼峰无前缀、无 `is*` 前缀、尺寸仅 `sm/md/lg`、便捷主名 vs `Root` 复合根、无 `asChild` 用 `#render`、无 JSX 传参、原始键值绑定、原生 Top Layer `:not([popover])` 与 `data-starting-style`/`data-ending-style` 动效规则）；③ 全库组件索引表（组件名 → 一句话适用场景 → 对应微卡片相对路径）。
+  1. **入口索引文件（`llms.txt`）**：严格保持极精简篇幅，仅包含：① 库核心定位与 Tailwind v4（顶置 `@veylo-ui/styles/layer.css`） / Nuxt 极速接入步骤（随首个多槽组件上线同步补齐可选 `IDE Setup` 节，提供 `slotClasses` 的 Tailwind CSS IntelliSense 与 `prettier-plugin-tailwindcss` 标准配置片段）；② **全库核心铁律摘要**（大驼峰无前缀、无 `is*` 前缀、尺寸仅 `sm/md/lg`、便捷主名 vs `Root` 复合根、无 `asChild` 用 `#render`、无 JSX 传参、原始键值绑定、原生 Top Layer `:not([popover])` 与 `data-starting-style`/`data-ending-style` 动效规则）；③ 全库组件索引表（组件名 → 一句话适用场景 → 对应微卡片相对路径）。
   2. **单组件高密度微卡片**：每个组件一份约 1KB 级别的精炼 Markdown，固定包含 4 个结构化区块：① 适用场景与双轨判定规则；② 核心 Props / Events / Slots 精简表；③ 便捷模式与复合模式最小正确范例各一；④ **反模式禁区清单**（明确列出大模型最常混淆的错误写法）。
 
 ### 2.2 专属 Agent Skill（岗位操作规程 SOP）
@@ -76,7 +76,7 @@ flowchart TD
 - 伴随组件库分发可一键安装的专属 Agent Skill，定义 AI Coding Agent 使用本库时的标准决策流程，**必须**重点拦截以下 5 类高频习惯性错误：
   1. **禁写 React / 异库迁移语法**：严禁生成 `isDisabled`、`isOpen`、`Select.Root`、`asChild`、`vaulProps` 等异构写法；
   2. **优先三层渐进命令式范式**：简单提示直接用纯数据 `toast.success/error/promise`（组件内用 `useToast()`、纯 TS 拦截器用客户端安全应用句柄）；页面级复杂确认框或富通知用局部 `<ToastContent>` / `<DialogContent>`；跨短命弹窗富通知用根部全局命名模板，避免在页面堆砌大量零散布尔显隐状态；
-  3. **严守样式定制层级**：改色优先覆写公开 CSS 变量（自动联动悬停态），使用 Tailwind 工具类改背景色时须自行配对 `hover:` 前缀，严禁使用 `!important` 或穿透覆写内部私有类名；
+  3. **严守样式定制层级与多槽 `slotClasses` 赋能闭环**：改色优先覆写公开 CSS 变量（自动联动悬停态），使用 Tailwind 工具类改背景色时须自行配对 `hover:` 前缀，严禁使用 `!important` 或穿透覆写内部私有类名；随首个多槽组件发布后，Skill 须明确区分单槽（仅用原生 `class`）与多槽便捷组件（优先用 `:slot-classes="{ ... }"` 微调槽位样式，禁止生成 `ui`/`classNames`/`classes`/`pt`/`slotClass`，仅调整 DOM 结构时才切 `*Root`），并在首次初始化接入或首次生成 `slotClasses` 时，主动检查并引导/协助用户在 `.vscode/settings.json` 中补齐 Tailwind CSS IntelliSense（`editor.quickSuggestions.strings`、`tailwindCSS.classAttributes` 追加 `"slot-classes"`/`"slotClasses"`、`tailwindCSS.experimental.classRegex` 精准匹配冒号后值字符串，以及按需提示 `prettier-plugin-tailwindcss` 的 `tailwindAttributes`）；
   4. **强制查卡再下笔纪律**：不确定任何组件 Props、枚举值或插槽名时，**必须**先读取 `node_modules` 内对应组件微卡片，严禁凭记忆猜编；
   5. **双轨与 `#render` 选型纪律**：常规开箱场景用主名便捷组件（如 `Modal`、`Select`），深层结构重组切 `Root` 复合家族（如 `ModalRoot` + 子部件），自定义元素与路由链接一律走 `#render` 作用域插槽，多触发器合流统一使用 `composeProps`。
 
@@ -118,7 +118,7 @@ flowchart TD
 
 1. **稳定语义结构不可破坏**：严守样式与组件封装规范确立的稳定 `data-slot` 部件标识与标准化 `data-*` 状态属性，不因样式包装而丢弃或随意改写 `@ui-sdk` 原语输出的语义属性。
 2. **防腐层不封死语义注册通道**：凡通过 `usePrimitive` / `usePart` 或轻封装接入 `@ui-sdk` 的核心交互组件，防腐层架构需保留未来对接上游语义标识与工具动作注册钩子的透传扩展位。
-3. **无障碍即机器可读**：坚持完整的 WAI-ARIA 角色、标签与状态契约——良好的无障碍语义本身就是浏览器 Agent 与运行期 Copilot 最低成本的机器可读协议。
+3. **无障碍即机器可读（与 `@ui-sdk/vue/agent` 实装直通）**：坚持完整的 WAI-ARIA 角色、标签与状态契约——良好的无障碍语义本身就是浏览器 Agent 与运行期 Copilot 最低成本的机器可读协议。`@ui-sdk/vue/agent`（`createAgent` / `snapshot` / `act` / `query`）已在 `0.1.0-beta.26` 实装；尤其注意普通 `<a href>` / `<NuxtLink>` 不会被 Agent 快照识别，而通过 `<Button><template #render>...</template></Button>` 渲染的链接会自动附带 `press` 动作进入 `agent.snapshot()`，印证全库 `#render` 多态范式天然直通支柱三。
 
 ---
 

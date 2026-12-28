@@ -57,14 +57,20 @@ flowchart TD
 
 ### 2.2 CSS 级联层（`@layer`）与 Top Layer 防误伤铁律
 
-全库层叠优先级从低到高严格锁定为：**`theme` → `base` → `components` → `utilities`**（最终由宿主应用的 Tailwind 原子类与无层用户样式覆盖）。
-- **底座层顶置引入**：主入口顶部**必须**引入 `@ui-sdk/core/layer.css`，确保底座布局规则处于正确的级联层顺序。
+全库层叠优先级从低到高严格锁定为：**`ui-sdk` → `theme` → `base` → `components` → `utilities`**（最终由宿主应用的 Tailwind 原子类与无层用户样式覆盖）。
+- **底座层严格垫底与 SSR 预水合职责**：
+  - `@ui-sdk/core/layer.css` 声明了 `@layer ui-sdk`（承接 `@ui-sdk` 运行期动态注入的浮层/遮罩规则）以及 Nuxt SSR 水合前必需的结构兜底（隐藏 `hidden` 闭态面板且保留 `hidden="until-found"`、RTL `[data-mirror]` 图标镜像、隐藏 Checkbox/Radio/Switch/Select/Slider/OTP 内部辅助 `<input>`）；
+  - `@veylo-ui/styles` 主入口首行**必须**声明 `@layer ui-sdk, theme, base, components, utilities;` 并包含 `@ui-sdk/core/layer.css`；同时单独导出 **`@veylo-ui/styles/layer.css`** 供 Tailwind v4 宿主置于 `@import "tailwindcss";` **之前**（避免 Tailwind 抢先声明 `theme/base/components/utilities` 把 `ui-sdk` 挤到最高优先级，同时保证 `@veylo-ui/styles` 仍在 `tailwindcss` 之后使 `@layer base` 重置覆盖 preflight），业务方无需直接安装 `@ui-sdk/core`；`@veylo-ui/nuxt` 自动将 `@veylo-ui/styles/layer.css` 置顶注入。
+- **浏览器原生 `[popover]` 样式清理不对称注意**：`@ui-sdk` 的 `ui-sdk` 层仅清除 `Popover` / `Dialog` / `Drawer` / `Tooltip` / `HoverCard` 的浏览器原生 `[popover]` 边框、内边距与背景，**刻意保留**了 `Menu` / `Select` / `Combobox` / `DatePicker` 的默认样式；编写这 4 类组件样式时**必须**显式重设 `border`、`padding` 与 `background`。
 - **必须**将所有组件样式声明在 `components` 层内。
 - **禁止**在组件库任意 CSS 文件中使用 `!important`（极少数无障碍强制降级如动效关闭例外，且必须集中定义于全局基础层）。
 - **覆写行为与禁用态免疫策略（沿用 HeroUI v3 实践）**：
   - 业务方直接用 Tailwind 工具类覆写布局或局部样式顺畅生效；若覆写背景色，引导优先覆写组件公开 CSS 变量（自动联动悬停态），或在使用工具类时自行配对 `hover:` 前缀；
   - 全库**禁用态必须采用透明度令牌（`--disabled-opacity`）+ 禁用指针**维度实现，严禁依赖重涂灰色背景色，从而确保即使用户覆写了自定义背景工具类，禁用态视觉依然 100% 生效。
 - **Top Layer 原地渲染防误伤铁律**：`@ui-sdk/vue` 浮层原生基于浏览器 Top Layer 原地渲染在 DOM 树内（不默认 Teleport）。凡组件内部容器使用泛化子代结构选择器（如相邻间距、分割线、`& > *`），**必须**通过 `:not([popover])` 显式排除打开态的 Top Layer 浮层节点，防止产生多余间距或边框。
+- **移动端 Sheet 视口变量与 CSP 兼容**：
+  - `presentation="auto"` 在小屏触控设备切换为 Sheet 时，底座同样会在内容节点写入扣减软键盘高度后的 `--available-height`，组件样式统一使用 `max-height: var(--available-height)` 即可同时适配桌面 Popover 与移动 Sheet；
+  - 若宿主启用了禁用 `unsafe-inline` 的严格 CSP（如 `nuxt-security`），`@ui-sdk` 支持通过 `<meta property="csp-nonce" nonce="...">` 注入 nonce，或无 `nonce` 属性时自动降级为 `adoptedStyleSheets`（文档与 Nuxt 指南需同步说明）。
 
 ---
 
@@ -123,9 +129,10 @@ flowchart TD
 - 浏览器内核前缀补全、现代 CSS 嵌套语法降级、媒体查询区间语法转换以及渐进增强兼容处理，**统一由构建管线自动完成**。
 - 组件样式源码中**禁止**手写任何浏览器私有内核前缀（如 `-webkit-`、`-moz-`），以保持源码纯净与长期可维护性。
 
-### 4.3 TS 变体映射层纯净性铁律
+### 4.3 TS 变体映射层纯净性铁律与 `defineVariants` 编译期治理
 
-- 变体映射层（采用轻量 `tailwind-variants` 或同等类名拼装器）的唯一职责，是将组件 Props 映射为稳定的语义类名列表。
+- 变体映射层统一通过零运行时消耗的治理包装器 **`defineVariants`**（底层基于 `tailwind-variants/lite`，零 `tailwind-merge`）编写，唯一职责是将组件 Props 映射为稳定的语义类名列表。
+- `defineVariants` 在编译期直接锁死设计系统词表防漂移：① 若声明 `size`，必须完整覆盖 `Size`（`sm | md | lg`）且拒绝多余键；② 若声明 `variant`，必须包含强制 `primary` 且仅允许受控 `Variant` 子集；③ 若声明 `color`，必须完整覆盖 `Color`（拒绝 `info` 等非法键）；④ 类型层直接禁止填写 `defaultVariants.color`。
 - **禁止**在 TS 变体映射层书写任何具体视觉样式工具类，避免同一组件的样式真相割裂在 TS 与 CSS 两个文件中。
 
 ---
@@ -149,7 +156,7 @@ flowchart TD
 - **Variant 自足与无默认 `color` 铁律**：
   1. **层级型变体（`primary` / `secondary` / `tertiary`）**表达贯穿整套 UI 的视觉权重阶梯，各组件按自身媒介特性合理诠释其视觉构成（例如按钮的 `primary` 为品牌强调实底反色字，而 `Alert` 的 `primary` 可为表面底 + 强调色标题 + 中性描述），**禁止**机械套用单一配色公式；**材质型变体（`soft` / `outline` / `ghost`）**表达跨组件一致的表面材质语言；
   2. 每个 `.{component}--{variant}` 规则**必须**自带该变体自身的默认视觉色彩变量赋值，做到“变体只做好自己，不依赖组件 JS 拼装默认 `color`”；
-  3. 组件 Props 中的 `color` 未传时严格保持 `undefined`（TS `*.variants.ts` **禁止**设置 `defaultVariants.color`，不输出多余的 `.{component}--{color}` 类名）；仅当业务显式传入 `color` 时，才输出 `.{component}--{color}`，借由六段式顺序（第 4.4 段 `Color` 严格位于第 4.3 段 `Variant` 之后）以同权重级联自然覆盖该变体的内部色板变量。
+  3. 组件 Props 中的 `color` 未传时严格保持 `undefined`（TS `*.variants.ts` 统一使用 **`defineVariants`** 从类型层禁止设置 `defaultVariants.color`，不输出多余的 `.{component}--{color}` 类名）；仅当业务显式传入 `color` 时，才输出 `.{component}--{color}`，借由六段式顺序（第 4.4 段 `Color` 严格位于第 4.3 段 `Variant` 之后）以同权重级联自然覆盖该变体的内部色板变量。
 - 通过正交参数化保持选择器权重极度扁平（原则上维持单一类权重），仅在极少数确实存在视觉耦合的交叉场景（如“小号且纯图标”）才允许编写复合修饰符规则。
 
 ### 5.3 组件样式文件“六段式强制顺序”
