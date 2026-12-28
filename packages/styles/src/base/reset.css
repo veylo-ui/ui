@@ -21,8 +21,10 @@
   /* Accessibility global reduced-motion fallback (sole allowed !important exception) */
   @media (prefers-reduced-motion: reduce) {
     :root {
+      --duration-fast: 0.01ms;
       --duration-micro: 0.01ms;
       --duration-overlay: 0.01ms;
+      --duration-spring: 0.01ms;
       --duration-panel: 0.01ms;
     }
 
