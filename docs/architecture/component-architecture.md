@@ -50,13 +50,20 @@ flowchart TD
 - 引入优秀第三方专业引擎（如手势抽屉 `vaul-vue`、虚拟滚动 `@tanstack/vue-virtual`、消息队列引擎等）补齐底座能力时，**必须**彻底隐藏上游身份并使用自有统一语义命名（如 `virtual` / `virtualOptions`），**禁止**对外暴露带第三方库名的配置属性（如 `vaulProps`、`tanstackVirtualProps`）。
 - 列表型组件（Select、ComboBox、Listbox 等）**必须**在容器层统一普通列表与虚拟滚动的插槽、键盘导航和选中事件契约，业务方开启虚拟滚动时外部用法保持无缝一致。
 
-### 1.2 `@ui-sdk` 三档原语接入梯度
+- **开源协议红线（Apache-2.0 vs MIT）**：`@ui-sdk/core` / `@ui-sdk/vue` 为 Apache-2.0 协议，Veylo UI 为 MIT 协议。编写底层工具前**推荐先查阅 `@ui-sdk/vue` 源码吸取优秀设计模式与边界处理**（如 `WeakMap` 稳定 `ref` 合并、Fragment 节点探测、Part 级细粒度追踪），但**禁止**直接复制粘贴上游未导出源码，一律按 Veylo UI 严格 TS 契约独立原创 MIT 实现。
+
+### 1.2 `@ui-sdk` 三档原语接入梯度（`usePrimitive` / `usePart` / `createParts`）
 
 | 接入档位 | 适用组件范围 | 架构执行方式 | 核心目的 |
 | :--- | :--- | :--- | :--- |
-| **第一档：优先扁平直连** | `@ui-sdk/vue` 稳定暴露 `usePrimitive` / `usePart` 的核心高频组件（如 Button、Select、Tabs、Dialog）及纯结构子件 | 直接通过 `usePrimitive` / `usePart` 渲染原生标签；纯视觉装饰子部件善用 `providePartAttributes` 减薄 | 消灭多层组件实例套娃，优化 Vue DevTools 结构、大列表与 Nuxt SSR 性能 |
-| **第二档：务实兜底封装** | `@ui-sdk/vue` 暂未稳定公开底层 Hook 或内部封装了极复杂浮层/Portal 细节的超复杂组件 | 轻封装 `@ui-sdk/vue` 成品组件，严格经由防腐层转发契约 | 不与上游演进稳定性对抗，禁止逆向手抄上游源码 |
+| **第一档 A：模板丰富的核心组件（`usePrimitive` + SFC）** | 内部具备多条件插槽或自定义增强交互的高频组件（如 `Button`、`Input`、`Field`、便捷一体版 `Modal` / `Select`） | 经 `usePrimitive` 接入原语，SFC `<template>` 享静态提升与 Block-Tree，配合 `@internal Polymorphic` 零重复承接 `#render`；内部属性与 `setEl` 直接经 `handle.slot(name, slotProps, user)` 合流（顺带享受 `takeOwnId` 作者 ID 接管与 `bothRefs` 缓存） | 保持声明式纯 Vue 模板开发体验，消灭双份子节点维护与多余 `composeProps` |
+| **第一档 B：薄复合子部件与高频列表项（优先 `usePart`）** | 无复杂内部模板的复合子部件与高频列表项（如 `DialogTrigger`、`DialogOverlay`、`DialogTitle`、`SelectItem`、`SelectValue`、`TabsList`、`TabsTrigger`、`TabsPanel`、`AccordionHeader`） | 优先评估直接基于 `@ui-sdk/vue` 的 **`usePart`**（`defineComponent` 返回 render 函数，`element` 支持 `tag` / `children` / `hidden` / `extend`）封装，配合自有 Context 注入类名与状态 | 免费获得 Part 级细粒度 `trackedState`（防 200 项列表全量重绘）、`present()` 退场保活、`hidden()` 表单伴生节点与 `vnodeHooks`/`attachRef` 强力 `#render` |
+| **第二档：务实兜底封装** | `@ui-sdk/vue` 暂未稳定公开底层原语或内部封装了极复杂浮层细节的超复杂组件 | 轻封装 `@ui-sdk/vue` 成品组件，严格经由防腐层转发契约 | 不与上游演进稳定性对抗 |
 | **第三档：同源原语自研** | 底座缺失的企业级复合控件，以及全套 AI 流式交互组件（详见 AI-Native 架构规范） | 严格使用 `@ui-sdk/core` 的 `definePrimitive` 编写框架无关交互状态机，配合 `@ui-sdk/vue` 的 `createParts` / `usePrimitive` / `usePart` 接入 | 保证自研组件与官方底座 100% 共享状态协议、`#render` 机制与 CSS 架构，并天然保留跨框架复用资产 |
+
+> [!NOTE]
+> **关于 `providePartAttributes` 的定位**：`@ui-sdk/vue` 的 `providePartAttributes` 在 `0.1.0-beta.26` 中仍标记为 `@experimental`。对于对外公开的复合组件家族（`*Root` + `*Part`），为守住防腐隔离边界（不裸露 `@ui-sdk` 原始事件名/孤立报错文案、支持 Veylo 专属 `#start`/`#end` 与开发期诊断）并保持与非 `@ui-sdk` 组件（如 `Card`、`@veylo-ui/flux`）一致，**仍坚持以自有 `@stable` Context + 薄封装为主干**；`providePartAttributes` 仅作为内部纯自产自销装配体的可选参考，待上游晋升 `@stable` 后再重新评估。
+> **关于 Vue 3.6 Vapor 模式**：`@ui-sdk/vue` 当前为 VDOM 组件，在 Vapor 应用中需注册 `vaporInteropPlugin`，且内部原语组件不得使用 `<script setup vapor>`。
 
 ### 1.3 横向组件复用纪律：同源兄弟原语 vs 完整成品复用
 
@@ -78,7 +85,7 @@ flowchart TD
 ### 2.2 Vue 受控模式两大隐藏防线
 
 - **布尔属性未定义守卫**：受控与非受控的判定**必须**严格基于属性是否显式传入（不为 `undefined`），严禁基于真假值判断。凡可双向绑定的布尔型 Props，**必须**显式保留 `undefined` 作为未传入态，严防 Vue 默认将其编译为 `false` 导致非受控组件被误判锁定。
-- **原生表单重置联动（`form.reset()`）**：凡包装层接管了非受控代理的录入类组件，**必须**监听所属最近祖先 `<form>` 元素的原生 `reset` 事件，并在触发时将内部非受控代理值恢复至 `defaultValue`。
+- **原生表单重置联动（`form.reset()`）**：`@ui-sdk/vue` 的表单原语（`Input`、`Checkbox`、`Select` 等）已原生内置 `<form>` 隐藏提交与 `form.reset()` 联动（触发 `details.reason === "reset"` 并按 `default-*` 复位），薄透传档直接复用底座能力即可；仅当包装层强接管非受控代理时，才需自行监听所属最近祖先 `<form>` 的原生 `reset` 事件恢复 `defaultValue`。
 - **单向数据流尊重**：受控模式下外部业务拒绝变更绑定值时，内部**禁止**擅自抢先篡改状态再回滚，必须严格等待外部受控值回流驱动视图更新。
 
 ### 2.3 原始键值绑定决断与双向 Value Codec 层
@@ -134,6 +141,8 @@ flowchart TD
 | **尺寸档位** | 严格收敛为 **`sm` / `md` / `lg`**（必要时可扩展整体紧凑态 `compact`） | **禁止**肆意膨胀过多内置尺寸档位；精细尺寸调整交由组件局部 CSS 变量 |
 | **外观变体（受控词表全集）** | `primary` / `secondary` / `tertiary`（视觉层级三件套）+ `soft` / `outline` / `ghost`（表面材质扩展） | **禁止**跨组件同义异名（如 `type="primary"`）；新增全局变体词（如 `fade`/`shadow`）前必须先更新架构规范与公共 `VARIANTS` |
 | **语义色与 `default` 定界** | `default`（中性基础色，对应 `--default`，**不是**未传 `color` 时的默认占位符）/ `accent`（品牌主强调色）/ `success` / `warning` / `danger` | **禁止**设 `--info` 色彩令牌（但反馈 API 如 `toast.info()` 可保留，视觉映射至 `--default`）；**禁止**在组件中强设默认 `color` Prop（未传时保持 `undefined`，由 `.{component}--{variant}` 自身决定默认色彩） |
+| **逻辑方位插槽** | 凡沿行内书写轴分布的前后置内容插槽，全库统一命名为 **`#start` / `#end`**（与 CSS 逻辑属性 `inline-start` / `inline-end` 及 `dir="rtl"` 天然对齐） | **禁止**使用物理方向 `#left` / `#right`，或跨组件混用 `#prefix`/`#suffix` 与 `#leading`/`#trailing` |
+| **多槽自定义样式类** | 多槽便捷组件统一通过强类型 **`slotClasses`**（模板中写作 `:slot-classes="{ root: '...', body: '...', footer: '...' }"`）按槽位追加外部类；单槽组件（如 `Button`）**不暴露** `slotClasses`，直接走原生 `class` | **禁止**使用异库命名（`ui`、`classNames`、`classes`、`pt`、`slotClass`）；**禁止**以自定义指令（如 `v-slot-class`）命令式操作内部槽位 DOM（会破坏 Nuxt SSR 水合、被 Vue `patchClass` 覆盖且丢失逐组件 Volar 槽位补全） |
 
 #### 外观变体分层实施纪律与 Variant/Color 解耦约定
 1. **三档实施梯度**：凡支持 `variant` 维度的组件，**必须（MUST）**实现 `primary`（不可跳过）；**推荐（SHOULD）**尽量完整提供 `primary` / `secondary` / `tertiary` 三件套以覆盖克制且够用的视觉层级；`soft` / `outline` / `ghost` 为**按需扩展（OPTIONAL）**，各组件在 TS 中通过 `Extract<Variant, ...>` 收窄自身实际支持的子集（不强迫每个组件凑齐全部 6 档）。
@@ -143,6 +152,7 @@ flowchart TD
 
 - 非原生表单校验与错误状态管理**必须**收口于 `Field` 层，校验引擎交由外部第三方校验库（兼容 Standard Schema 生态如 Zod/Valibot 及 VeeValidate 等），**禁止**把非原生表单事件塞进 `Input`、`Select` 等录入控件内部。
 - 自家基于 `@ui-sdk/vue` 封装的录入控件，直接借力 `@ui-sdk/vue/field` 底座原生连线完成 `id`、`aria-describedby` 与 `aria-invalid` 关联，包装层本身**禁止**额外发明第二套私有 `FieldContext` 污染录入控件。
+- **`Field` 服务端错误复位契约**：当外部传入服务端校验错误时设置 `invalid: true`，用户重新编辑后**必须**将 `invalid` 复位为 `undefined`（而非 `false`）以将约束校验权交还给浏览器原生约束（`required` / `type="email"`）。
 - `Field` **必须**对外公开作用域插槽（暴露 `controlProps`），使任何第三方组件或业务自研输入控件均可通过显式 `v-bind` 实现 100% 零代码污染接入。
 
 ---
@@ -153,6 +163,7 @@ flowchart TD
 
 - 全库**禁止**实现或暴露 `as` 属性与 Radix/Reka 风格的 `asChild`（不自造脆弱的 `Primitive`/`Slot` VNode 克隆黑魔法）。
 - 全库唯一多态渲染与自定义元素替换契约，是继承并增强 `@ui-sdk/vue` 的 **`#render` 作用域插槽**（显式暴露已合流本库 BEM 类名、状态属性、事件与内置 `ref` 的 `props`，以及 `state` 与 `children`），由使用者通过原生 `v-bind` 透明绑定到 `<a>`、`NuxtLink` 或任意单根组件。
+- **库内零重复实现载体（`@internal Polymorphic`）**：采用 SFC `<template>` 的多态组件内部统一通过私有 `Polymorphic` 渲染载体消除默认标签与 `#render` 的双份模板/手写 `h()` 冗余——95% 未传 `#render` 的热路径走纯 `FunctionalComponent` 零实例直出单根标签（已实测完整保留 Vue 3.5 静态提升、内部 Block-Tree PatchFlag、`v-show` 与 `<Transition>`），仅在 5% 传入 `#render` 时惰性挂载极薄有状态宿主锁定 `children` 函数引用，防止状态变更时 `<component :is="children" />` 卸载重建 DOM。
 
 ### 4.2 攻破 `#render` 多层嵌套的三层递进策略与 `composeProps`
 
@@ -160,7 +171,7 @@ flowchart TD
 2. **80% 的 3 层触发器嵌套（如 Tooltip + Dialog/Drawer）**：引导通过模板优先命令式引擎（`useDialog` / `useDrawer`）或受控状态将内层 Trigger 从模板移除，直接降维为单层包裹。
 3. **极端双无头触发器叠加场景（<5%）**：刻意保留透明可控的标准 2 层显式嵌套（不强搬 React `useInteractions` 破坏 Vue 模板哲学），并通过全库公开的增强合并原语 **`composeProps`** 彻底兜底合并可靠性。
 - **`composeProps` 强制能力契约**：在 Vue 原生 `mergeProps`（已合并 `class`、`style` 与队列化 `on*` 事件）基础上，**必须**补齐两大关键能力：
-  - **多 `ref` 扇出合并**：确保多层原语与业务方同时获得同一个真实 DOM 节点引用，防止浮层定位与焦点回归失灵；
+  - **多 `ref` 扇出合并（`WeakMap` 稳定引用缓存）**：对函数 `ref` 与 `Ref` 对象均通过双层 `WeakMap` 缓存合并后的稳定函数引用，确保多层原语与业务方同时获得同一个真实 DOM 节点引用，且状态重算时不触发 Vue 3 `oldRef(null)` → `newRef(el)` 的无谓拆装；
   - **空格分隔型 ARIA 属性去重拼接**：对 `aria-describedby`、`aria-labelledby`、`aria-controls` 执行去重空格拼接，严禁后层覆写前层；
   - **事件执行序**：业务方事件处理器先执行，尊重 `event.preventDefault()` 拦截原语内部默认行为。
 - 凡触发器组件接收外部透传属性与内部原语属性合流时，内部**必须**统一调用 `composeProps`。
@@ -188,7 +199,9 @@ flowchart TD
 ### 5.2 浮层渲染与动画协议（原生拥抱 `@ui-sdk` Top Layer + Presence）
 
 全面以 `@ui-sdk/vue` 官方现代路线为准，不重复造轮子、不与底层对抗：
-- **原生 Top Layer 优先，默认不套 `<Teleport>`**：`@ui-sdk/vue` 浮层原生基于浏览器 Top Layer 原地渲染，天然穿透 `overflow: hidden` 与 `z-index` 裁切、100% 自动继承祖先局部主题与裸 CSS 变量，并规避 SSR Teleport 节点错位风险；仅在极少数确需跨 DOM 移动挂载的特殊场景按原语配置显式指定容器。
+- **原生 Top Layer 优先，默认不套 `<Teleport>`**：`@ui-sdk/vue` 浮层原生基于浏览器 Top Layer 原地渲染，天然穿透 `overflow: hidden` 与 `z-index` 裁切、100% 自动继承祖先局部主题与裸 CSS 变量，并规避 SSR Teleport 节点错位风险；仅在极少数确需跨 DOM 移动挂载的特殊场景（如表单内嵌含独立 `<form>` 的 Dialog）按原语 `container` 配置显式指定容器。
+  - **Top Layer 事件冒泡与 `<KeepAlive>` 特性**：Top Layer 浮层的 DOM 事件仍沿源码父节点冒泡，文档需提示避免将浮层嵌在可点击卡片或链接内部；`<KeepAlive>` 切离/切回时的浮层隐藏恢复与模态焦点还原已由 `@ui-sdk/vue` 原生接管。
+- **底座 `Controller` 赋能命令式服务**：`@ui-sdk/vue` 原生提供 `createPopoverController<Payload>()`、`createDialogController()` 与 `createConfirm()`，支持多个外部触发器共享单个浮层实例（携带类型化 `payload`）且 `await controller.open()` 直接返回 `{ reason, returnValue }` Promise；构建三层命令式 `useDialog` / `useDrawer` / `useConfirm` 时应优先借力底座 Controller 与 `OverlayHost`，避免重复造轮子。
 - **原生 Presence 动画协议（严禁冗余套 Vue `<Transition>`）**：`@ui-sdk/core` 已内置 `animateIn` / `animateOut` Presence 引擎，退场期间自动等待 CSS 过渡完成并提供 `inert` 防误点与防卡死超时保护。组件动画**必须**唯一绑定 `data-starting-style`（入场首帧）与 `data-ending-style`（退场等待态），**禁止**把退场动画错绑在 `data-closed` 上，也**禁止**在 `@ui-sdk` 浮层外层冗余套用 Vue `<Transition>` 造成状态打架。
 - **挂载与保活两个正交维度**：
   - **挂载时机**：默认**惰性挂载**（首屏与 SSR 零关闭态 DOM 冗余）；提供显式预渲染开关（如 `forceMount`）满足 Tabs / Accordion 等 SEO 收录场景。
@@ -216,36 +229,53 @@ flowchart TD
 
 | 模块文件 | 职责边界 | 严格禁令 |
 | :--- | :--- | :--- |
-| **`*.types.ts`** | 公开四件套契约（`Props`、`Events`、`Slots`、`Expose`）与内部 Context 类型 | 禁止混入运行时逻辑 |
-| **`*.variants.ts`** | 视觉维度 Props 到样式系统规范语义 BEM 类名的纯净映射配方 | 禁止出现具体视觉原子类 |
-| **`use*.ts`（内部私有）** | 纯领域状态机、受控代理、Codec 编解码、`computed` 样式配方、属性分流与原语合流 | **禁止**对外公共导出；**禁止**直接接收整包 `(props, emit)`；**禁止**偷调 `useSlots()` 或魔法字符串 `useTemplateRef` |
-| **`*.vue`（极薄视图层）** | 泛型 `defineProps`、`defineEmits`、`defineSlots`、`useTemplateRef`、双轨模板与 `#render` 编排、`defineExpose` | 禁止堆积复杂状态机与数据编解码逻辑 |
+| **`*.types.ts`** | 公开四件套契约（`Props`、`Emits`、`Slots`、`Expose`，`#render` 统一复用公共泛型 `RenderSlotScope<State, Props>`）、组件自身状态契约（命名为 **`XxxState`**，聚焦组件自身而非倒置命名为 `XxxSlotState`）与内部 Context 类型 | 禁止混入运行时逻辑或反向依赖 `*.variants.ts` / `tailwind-variants` |
+| **`*.variants.ts`** | 使用零运行时治理包装器 **`defineVariants`** 编写视觉维度 Props 到样式系统规范语义 BEM 类名的纯净映射配方 | 禁止出现具体视觉原子类或裸调用未治理 `tv` 绕过词表校验 |
+| **`use*.ts`（内部私有）** | **纯无头行为层**：领域状态机、受控代理、Codec 编解码、`@ui-sdk` 原语接入与 `dataAttr`/`ariaAttr` 状态输出（**与样式变体彻底解耦**，便于 `DialogClose` 等同源微控件直接复用） | **禁止**对外公共导出；**禁止**耦合 `*.variants.ts` 或接收 SFC `attrs`；**禁止**直接接收整包 `(props, emit)`；**禁止**偷调 `useSlots()` 或魔法字符串 `useTemplateRef` |
+| **`*.vue`（极薄视图层）** | 泛型 `defineProps`、`defineEmits`、`defineSlots`、`useTemplateRef`、组合 `useXxx`（行为）+ `useVariants`（一级样式缓存）+ `composeProps`（最终属性与稳定 `ref` 合流）+ `@internal Polymorphic`（零重复 `#render`）、Dev 视觉枚举诊断与 `defineExpose` | 禁止堆积复杂状态机与数据编解码逻辑 |
 
-### 6.2 内部逻辑 Composable 标准传参与返回契约
+### 6.2 内部逻辑 Composable 标准传参与返回契约（参考范本）
 
 - **输入契约（单一强类型 `Options` 对象，3 个正交区）**：
-  1. **响应式输入区**：以 `MaybeRefOrGetter<T>`（优先箭头 Getter）显式传入所需字段及插槽存在性布尔 Getter，确保泛型 `<T>` 从 `.vue` 零损耗透传且支持秒级纯逻辑单测；
+  1. **响应式输入区**：统一使用公共短别名 **`Source<T>`**（`= MaybeRefOrGetter<T>`，优先箭头 Getter）显式传入所需行为字段及插槽存在性布尔 Getter，确保泛型 `<T>` 从 `.vue` 零损耗透传且支持秒级纯逻辑单测；
   2. **纯净回调区**：所有事件触发以标准 TS `on*` 回调函数传入，由 `.vue` 一行桥接 `emit`，彻底告别 Vue `EmitFn` 重载签名地狱；
-  3. **可选辅助元素 Ref 区**：仅传递 `.vue` 中经 `useTemplateRef` 校验过的纯内部装饰节点只读 `Ref`（核心交互节点优先由返回包内置函数 `ref` 自动接管）。
-- **输出契约（四段式骨架，按需裁剪）**：
-  1. **`bindings`**：各关键节点可直接 `v-bind` 的 `ComputedRef` 属性包（内含语义类名、`data-*` 状态、内置函数 `ref` 回调与事件监听）；
-  2. **`state`**：供模板条件渲染与插槽暴露的只读 `Ref` / `ComputedRef` 状态字典；
-  3. **`actions`**：供内部调用的语义动作方法集合；
+  3. **DOM 引用两档所有权纪律**：
+     - **纯 DOM 副作用 Composable 与内部非 `#render` 辅助节点**（如 `useRipple`、`usePressFeedback`、滚动容器）：**禁止**内部自建并返回新 `ref`，统一由调用方经 `element: Source<HTMLElement | null>` 传入单一来源（直接对接 SFC `useTemplateRef` 或上游核心 Composable 暴露的只读 `el`），彻底杜绝多 Hook 手工合并 `ref`；
+     - **承载 `#render` 与 `@ui-sdk` 原语的核心组件 Composable**（如 `useButton`）：因 `#render` 下默认标签不渲染且 `@ui-sdk` 底层自带 `partRef`，统一使用内部 `useElementRef`（返回只读二元组 `[el, setEl]` 便于多引用解构，底层采用 `shallowRef` + `shallowReadonly` + SSR/Fragment 安全 `unrefElement`）将稳定 `setEl` 直接传入 `handle.slot(name, slotProps, { ref: setEl, ... })` 与原语零抖动合流，并对外只读暴露 `el`。
+- **输出契约（四段式骨架，严格按需裁剪，避免空架子冗余）**：
+  1. **`bindings`**：各关键节点可直接 `v-bind` 的 `ComputedRef` 纯行为属性包（含 `data-*`、`aria-*`、内置函数 `ref` 回调与事件监听，**不含**样式类名与 `attrs`）；
+  2. **`state`**：供模板条件渲染与插槽暴露的组件状态（`state` 具体包装形态在首批试金石组件评审中持续收敛，坚持零冗余、零重复 `computed`）；
+  3. **`actions`**：仅当存在“模板内部动作且不同于对外 `expose`”时按需提供；
   4. **`expose`**：精简统一的对外公开实例句柄，`.vue` 一行交付 `defineExpose`。
+
+```ts
+// 标准内部行为 Composable 输入骨架范本（use-*.ts）
+export interface UseExampleOptions {
+  // 1. Reactive inputs
+  disabled?: Source<boolean | undefined>
+  loading?: Source<boolean>
+
+  // 2. Pure TS callbacks
+  onClick?: (event: MouseEvent) => void
+
+  // 3. Optional external element source for pure DOM effects / non-#render auxiliary nodes
+  // containerEl?: Source<HTMLElement | null>
+}
+```
 
 ### 6.3 对外公开 `use*` 命名空间“三清边界”
 
-为彻底避免三套平行 API 与命名冲突，对外公共入口导出的 `use*` 组合式函数**必须**严格收敛为两类（底层合并工具如 `composeProps` 不占用 `use*` 前缀）：
+为彻底避免三套平行 API 与命名冲突，对外公共入口导出的 `use*` 组合式函数**必须**严格收敛为两类（无状态底层工具如 `composeProps`、`defineVariants`、`unrefElement` 归属 `@veylo-ui/vue/utils`；内部响应式助手 `useVariants`、`useElementRef` 按范式归位于 `packages/vue/src/composables/` 但保持 `@internal` 私有不从 `composables/index.ts` 导出，`dataAttr`/`ariaAttr`/`validateEnum` 同样保持内部私有，均不占用对外 `use*` 公共出口）：
 1. **模板优先命令式 UI 服务**：`useToast`、`useDialog` / `useConfirm`、`useDrawer`；
 2. **全局环境与主题消费**：`useTheme`、`useConfig`、`useLocale`。
 - 业务方自定义元素与外观一律统一引导走 **复合子组件 + `#render` 作用域插槽**（即 React Aria `use*` Hook 的 Vue 模板原生等价形态）。
 
 ### 6.4 事件单源双派、公共类型契约与 Context 铁律
 
-- **事件字典单源双派**：每个组件以纯净的**事件载荷映射表**（事件名 → 参数列表）作为唯一真相源，内部直接供 Vue `defineEmits` 消费，外部经公共工具类型自动派生 **`ComponentEvents`**（事件名 → 标准回调函数签名）与 **`ComponentEventProps`**（带 `on*` 前缀的可选属性对象类型），全库组件统一导出 `Props`、`Events`、`Slots`、`Expose` 四件套。
+- **事件字典单源双派（纯 Vue `XxxEmits` 命名）**：每个组件以纯净的 **`XxxEmits`** 载荷元组映射表（事件名 → 参数列表）作为唯一真相源，内部直接供 Vue `defineEmits<XxxEmits>()` 消费，外部可按需经公共工具类型自动派生 `EventHandlers<XxxEmits>`（回调函数签名）与 `EventProps<XxxEmits>`（带 `on*` 前缀的属性对象类型）；全库组件统一导出 **`Props`、`Emits`、`Slots`、`Expose`** 四件套。
 - **事件名与句柄名走“类型级公共契约”，严禁运行时字符串常量**：全库统一的高频事件名与方法名（如 `focus`、`blur`、`open`、`close`、`clear`）在共享类型包中定义为可组合的标准 TS 契约接口（如 `FocusableEvents`、`OpenableEvents`、`FocusableExpose`、`OverlayExpose`），由编译期强制统一且保持 100% 字面量与 Volar 最佳体验。**仅**有限枚举校验数组（`as const` 一源派生类型、开发期校验与文档控件）及 `Symbol` 注入键允许作为运行时常量存在。
 - **只读 Ref 字典 Context 铁律**：严禁用 `reactive` 伪装 `props` 自动解包；所有内部 Context 必须是不可变外层对象，响应式状态字段 100% 统一为只读 `Ref`/`ComputedRef`（安全解构不丢响应且编译期防子篡改），方法与常量为普通成员；统一经由带开发期孤立使用报错边界的内部 `createContext` 工厂创建。
-- **`computed` 两级惰性样式运行时（零 `tailwind-merge` 负担）**：一级根组件 `computed` 仅依赖视觉维度 Props（高频输入/高亮/滚动零重算）；因 TS 映射层只输出纯 BEM 语义类名，组件库运行时**彻底砍掉 `tailwind-merge` 强依赖**，子 Slot 直接借助 Vue 原生类绑定机制与业务方外部 `class` 零开销合并。
+- **`computed` 两级惰性样式运行时（零 `tailwind-merge` 负担，全库统一 `root` 键名）**：一级根组件 `computed`（经内部 `useVariants` 封装）仅依赖视觉维度 Props（高频输入/高亮/滚动零重算），并将 `tailwind-variants` 的 `base` 约定统一归一化为全库标准 **`root`** 键名（与 `bindings.root`、`data-slot="root"`、`*Root` 及多槽 `slotClasses.root` 100% 一致）；因 TS 映射层只输出纯 BEM 语义类名，组件库运行时**彻底砍掉 `tailwind-merge` 强依赖**，子 Slot 直接借助 Vue 原生类绑定机制与业务方外部 `class` / 多槽 `slotClasses` 零开销合并（`useVariants` 的 `slotClasses` 合流签名随首个多槽试金石组件落地同步定稿并验证）。
 
 ---
 
@@ -257,7 +287,7 @@ flowchart TD
 2. **严禁模块顶层可变全局状态**：所有全局配置、主题上下文、Toast/Dialog 队列、Z-index 状态必须绑定到 Vue 应用实例作用域，杜绝服务端多请求数据串台与内存泄漏。
 3. **确定性 ID 生成**：凡无障碍关联 ID 100% 统一使用 Vue 3.5+ 原生 `useId`，严禁随机数或模块自增计数。
 4. **Top Layer 原地渲染与惰性挂载**：依托 `@ui-sdk/vue` 原生 Top Layer，关闭态浮层首屏零冗余 DOM，打开态原地渲染天然免 Teleport 错位并自动继承局部主题作用域。
-5. **零首屏闪烁与防布局抖动**：首屏响应式布局 100% 走 CSS 媒体查询/容器查询（严禁 JS 同步判断屏幕宽度切换首屏结构）；桌面 Popover 与移动 Bottom Sheet 的交互形态切换推迟至客户端打开瞬间判定；主题依托纯 CSS 变量与 Nuxt 模块首屏同步策略防白闪。
+5. **零首屏闪烁与防布局抖动**：首屏响应式布局 100% 走 CSS 媒体查询/容器查询（严禁 JS 同步判断屏幕宽度切换首屏结构）；桌面 Popover 与移动 Bottom Sheet 的交互形态切换推迟至客户端打开瞬间判定；主题与偏好设置优先参考或复用 `@ui-sdk/vue/preferences` 体系（`data-allow-mismatch="attribute"`、CSP `nonce`、Nuxt `useRequestHeader('cookie')` 服务端直读 Cookie）实现零白闪首屏水合。
 6. **一等 Nuxt Module**：提供官方 Nuxt Module，一行配置自动完成组件按需自动导入（支持 `prefix`）、样式入口注入与主题配置透传。
 7. **纯 ES Module 与精准 `sideEffects`**：保证服务端与客户端构建极致 Tree-shaking。
 
@@ -295,7 +325,7 @@ flowchart TD
 9. **[DOM 副作用与原生 Presence 校验]** DOM 依赖副作用是否采用“侦听元素引用 + 清理钩子”（非一次性 `onMounted`）？浮层组件是否原生使用 `@ui-sdk` Top Layer 与 `data-starting-style` / `data-ending-style` 动画协议（无多余 `<Teleport>` 与冗余 `<Transition>`，未错绑 `data-closed`）？
 10. **[零 JSX 与三层命令式校验]** 公开 API 是否完全杜绝 JSX/`h()` 传参？命令式服务是否完整支持三层渐进（极简纯数据 / 局部模板 / 全局命名模板）、严格区分组件内 `use*` 与组件外纯 TS 客户端安全句柄（SSR 静默 No-op），且队列绑定 Vue 应用上下文？
 11. **[零类型摩擦拆分校验]** 外部纯 `.ts` 逻辑模块是否完全不接收整包 `(props, emit)`、不偷调 `useSlots()` 与魔法字符串 `useTemplateRef`，并严格遵循“单一 Options（Getter + 纯回调）→ 四段式返回”契约？
-12. **[类型契约与常量边界校验]** 是否统一导出 `Props`/`Events`/`Slots`/`Expose` 四件套（事件字典单源双派）？事件名与句柄名是否使用公共 TS 类型契约而非运行时字符串常量？
+12. **[类型契约与常量边界校验]** 是否统一导出 `Props`/`Emits`/`Slots`/`Expose` 四件套（事件字典单源双派）且状态类型命名聚焦组件自身（`XxxState`）？事件名与句柄名是否使用公共 TS 类型契约而非运行时字符串常量？
 13. **[Context 与轻量样式运行时校验]** 内部 Context 是否为不可变外层 + 只读 `Ref` 字典（无 `reactive` 裸解构隐患）并由 `createContext` 创建？样式计算是否实现根部视觉依赖缓存且彻底不引入冗余 `tailwind-merge`？
 14. **[Nuxt SSR 安全校验]** 是否彻底做到服务端零 DOM/BOM 同步访问、零模块顶层可变全局状态、确定性 `useId`、关闭态浮层惰性挂载、原生 Top Layer 局部主题继承及首屏零 JS 宽度分支？
 15. **[图标与全球化校验]** 内置图标是否无 `h()`/JSX 繁琐手写且具备默认/全局/插槽三层替换？日期数字是否走原生 `Intl` 且兼容 `ConfigProvider` 局部作用域与 RTL？

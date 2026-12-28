@@ -32,9 +32,9 @@
 
 ## 3. 全库 10 条绝对不可逾越的核心红线（Non-Negotiables）
 
-1. **零 `@apply` 纯现代 CSS + 逻辑属性**：组件样式文件全部包裹在 `@layer components`（顶置 `@ui-sdk/core/layer.css`），**禁止**使用 `@apply`、手写浏览器前缀、硬编码物理方向 `left`/`right` 与非法 `!important`；严格执行六段式文件顺序与 `--disabled-opacity` 禁用态；TS 变体映射层只输出纯 BEM 类名，运行时**禁止**引入 `tailwind-merge`。
+1. **零 `@apply` 纯现代 CSS + 逻辑属性**：组件样式文件全部包裹在 `@layer components`（级联层严格锁定 `ui-sdk` → `theme` → `base` → `components` → `utilities`，Tailwind v4 宿主顶置 `@veylo-ui/styles/layer.css`），**禁止**使用 `@apply`、手写浏览器前缀、硬编码物理方向 `left`/`right` 与非法 `!important`；严格执行六段式文件顺序与 `--disabled-opacity` 禁用态；TS 变体映射层统一通过零运行时治理包装器 `defineVariants` 输出纯 BEM 类名，运行时**禁止**引入 `tailwind-merge`。
 2. **原生拥抱 `@ui-sdk` Top Layer 与 Presence 动画**：浮层默认利用 `@ui-sdk/vue` 原生 Top Layer 原地渲染（自动继承局部主题，容器子代选择器须用 `:not([popover])` 防误伤）；进出场动画**唯一**绑定 `data-starting-style` 与 `data-ending-style`，**禁止**错绑 `data-closed`，**禁止**冗余套用 `<Teleport>` 与 Vue `<Transition>`。
-3. **纯 Vue 扁平命名与低幻觉词表**：组件、公共类型与常量均无品牌前缀（品牌名仅限包名 `@veylo-ui/*` 与文档，命名聚焦领域语义）、模板强制大驼峰、**禁止** React 点语法（`Select.Root`）与 `is*` 布尔前缀；尺寸收敛为 `sm`/`md`/`lg`；双轨组件按“便捷主名（`Modal`）+ 复合根名（`ModalRoot`）”清晰分名且底层逻辑与子部件 100% 共享。
+3. **纯 Vue 扁平命名与低幻觉词表**：组件、公共类型与常量均无品牌前缀（品牌名仅限包名 `@veylo-ui/*` 与文档，命名聚焦领域语义）、模板强制大驼峰、**禁止** React 点语法（`Select.Root`）与 `is*` 布尔前缀；尺寸收敛为 `sm`/`md`/`lg`；行内前后置插槽统一命名为 `#start`/`#end`；多槽自定义样式类统一为 `slotClasses`（单槽走原生 `class`，禁用自定义指令）；双轨组件按“便捷主名（`Modal`）+ 复合根名（`ModalRoot`）”清晰分名且底层逻辑与子部件 100% 共享。
 4. **防腐隔离与原始键值铁律**：彻底隐藏 `@ui-sdk` 内部细节与第三方引擎身份（**禁止** `vaulProps` 等上游命名）；核心 `v-model` 仅绑定原始键值（选中事件与插槽附带完整选项对象）；包装层接管状态时强制向下游传纯受控值并联动原生 `form.reset()`。
 5. **唯一 `#render` 多态与 `composeProps` 合流**：全库**禁止** `as` 与 `asChild`；统一使用 `#render` 作用域插槽，触发器合流强制通过 `composeProps`（保障多 `ref` 扇出与空格 ARIA 属性拼接）；外壳式录入控件统一 `inheritAttrs: false` 执行透明属性分流。
 6. **零类型摩擦拆分与纯净边界**：泛型 `defineProps` / `defineEmits` / `defineSlots` / `useTemplateRef` 必须留在 `.vue`；外部私有 `use*.ts` 逻辑模块**禁止**接收整包 `(props, emit)` 或偷调 `useSlots()`，统一采用“单一 Options（Getter + 纯回调）→ 四段式返回”契约；事件名与句柄名走公共 TS 类型契约，**禁止**提炼为运行时字符串常量。
