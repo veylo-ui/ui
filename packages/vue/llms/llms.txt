@@ -5,8 +5,9 @@
 ## Quick Setup
 
 1. Install: `pnpm add @veylo-ui/vue @veylo-ui/styles` (Nuxt 4: add `@veylo-ui/nuxt`).
-2. CSS entry (Tailwind CSS v4):
+2. CSS entry (Tailwind CSS v4 — keep `layer.css` above `tailwindcss` so `@layer ui-sdk` stays lowest priority):
    ```css
+   @import "@veylo-ui/styles/layer.css";
    @import "tailwindcss";
    @import "@veylo-ui/styles";
    ```

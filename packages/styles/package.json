@@ -15,6 +15,8 @@
   "exports": {
     ".": "./dist/index.css",
     "./index.css": "./dist/index.css",
+    "./layer": "./dist/layer.css",
+    "./layer.css": "./dist/layer.css",
     "./themes/default": "./dist/themes/default.css",
     "./themes/shared": "./dist/themes/shared.css",
     "./themes/tailwind": "./dist/themes/tailwind.css",
