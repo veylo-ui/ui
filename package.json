@@ -30,6 +30,7 @@
     "stylelint-config-standard": "catalog:",
     "stylelint-use-logical-spec": "catalog:",
     "typescript": "catalog:",
+    "unplugin-vue": "catalog:",
     "vitest": "catalog:",
     "vue-tsc": "catalog:"
   }

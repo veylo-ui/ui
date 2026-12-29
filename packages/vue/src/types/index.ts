@@ -1,7 +1,26 @@
+import type { FunctionalComponent, MaybeRefOrGetter } from 'vue'
+
 /**
  * Shared public type contracts & unified low-hallucination vocabulary
  * (component-architecture.md §3.4 & §6.4).
  */
+
+/** Short canonical alias for reactive composable inputs (`T | Ref<T> | () => T`). */
+export type Source<T> = MaybeRefOrGetter<T>
+
+/**
+ * Unified scoped-slot payload for `#render` polymorphism across all components.
+ * `Props` defaults to `Record<string, unknown>` so `v-bind="props"` stays conflict-free
+ * across arbitrary target tags (`<a>`, `<NuxtLink>`, custom single-root components).
+ */
+export interface RenderSlotScope<
+  State = Record<string, never>,
+  Props extends Record<string, unknown> = Record<string, unknown>,
+> {
+  props: Props
+  state: State
+  children: FunctionalComponent
+}
 
 export const SIZES = ['sm', 'md', 'lg'] as const
 export type Size = (typeof SIZES)[number]
@@ -42,14 +61,14 @@ export type Color = (typeof COLORS)[number]
 export type Direction = 'ltr' | 'rtl'
 
 /**
- * Single-source event dictionary derivation:
- * Component emits map -> `ComponentEvents` (callbacks) & `ComponentEventProps` (`on*` props).
+ * Single-source emits dictionary derivation:
+ * Component `XxxEmits` map -> `EventHandlers<XxxEmits>` (callbacks) & `EventProps<XxxEmits>` (`on*` props).
  */
-export type EventHandlers<E extends Record<string, unknown[]>> = {
+export type EventHandlers<E extends { [K in keyof E]: unknown[] }> = {
   [K in keyof E]: (...args: E[K]) => void
 }
 
-export type EventProps<E extends Record<string, unknown[]>> = {
+export type EventProps<E extends { [K in keyof E]: unknown[] }> = {
   [K in keyof E as `on${Capitalize<string & K>}`]?: (...args: E[K]) => void
 }
 

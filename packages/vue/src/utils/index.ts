@@ -1,6 +1,6 @@
-/**
- * Pure BEM variant mapper backed by `tailwind-variants/lite`
- * (zero `tailwind-merge` runtime dependency per AGENTS.md Red Line #1).
- */
-export { tv } from 'tailwind-variants/lite'
+export { composeProps } from './compose-props'
+export { defineVariants } from './define-variants'
+export type { DefineVariants, DefineVariantsOptions } from './define-variants'
+export { unrefElement } from './unref-element'
+export type { MaybeElement, MaybeElementRef } from './unref-element'
 export type { VariantProps } from 'tailwind-variants/lite'

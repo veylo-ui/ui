@@ -138,6 +138,7 @@ flowchart TD
 
 - 变体映射层统一通过零运行时消耗的治理包装器 **`defineVariants`**（底层基于 `tailwind-variants/lite`，零 `tailwind-merge`）编写，唯一职责是将组件 Props 映射为稳定的语义类名列表。
 - `defineVariants` 在编译期直接锁死设计系统词表防漂移：① 若声明 `size`，必须完整覆盖 `Size`（`sm | md | lg`）且拒绝多余键；② 若声明 `variant`，必须包含强制 `primary` 且仅允许受控 `Variant` 子集；③ 若声明 `color`，必须完整覆盖 `Color`（拒绝 `info` 等非法键）；④ 类型层直接禁止填写 `defaultVariants.color`。
+- **`*.variants.ts` 固定书写顺序**：`base` → `variants`（内部键严格对齐 CSS 第 4 段顺序：**`size` → `variant` → `color` → 布尔布局修饰符**，如 `fullWidth`、`iconOnly`）→ `defaultVariants`（仅声明 `size` / `variant`）。布尔布局修饰符只写 `true: '{component}--xxx'`（不写 `false: ''`），SFC 传入 `props.xxx || undefined`。
 - **禁止**在 TS 变体映射层书写任何具体视觉样式工具类，避免同一组件的样式真相割裂在 TS 与 CSS 两个文件中。
 
 ---
@@ -158,24 +159,28 @@ flowchart TD
 
 - 组件根元素与子 Slot 的基础规则，**必须**将可变视觉维度（高度、水平内边距、字号、图标尺寸、背景、前景、边框、圆角）绑定到组件局部变量上。
 - 各正交维度修饰符（尺寸、变体、语义色）的**主要职责是对对应维度的局部变量重新赋值**，而非反复重写同一组布局或颜色属性。
+- **双层变量间接布线法则（公开 `--{c}-*` → 私有 `--_{c}-*`，Variant 与 Color 正交核心）**：
+  1. **第 1 段分组声明**：在根块先声明**公开定制契约**（`--{c}-height`、`--{c}-padding-inline`、`--{c}-radius`、`--{c}-font-size`、`--{c}-gap`、`--{c}-icon-size`、`--{c}-bg`、`--{c}-bg-hover`、`--{c}-bg-active`、`--{c}-fg`、`--{c}-border`、`--{c}-shadow`），紧接声明**内部私有色板槽与行为参数**（`--_{c}-color*`、`--_{c}-color-soft*`、`--_{c}-color-border`、`--_{c}-outline-hover/active`、`--_{c}-ghost-hover/active`、`--_{c}-active-scale`、`--_{c}-touch-target`）；
+  2. **第 4.3 段（Variant）负责“布线 + 默认私有色”**：每个 `.{component}--{variant}` 将公开 `--{c}-*` 映射到该变体对应的私有槽或 `transparent`（如 `outline` 固定 `--{c}-bg: transparent`、`--{c}-border: var(--_{c}-color-border)`），同时给该变体用到的私有槽赋默认值，做到“变体自足”；
+  3. **第 4.4 段（Color）只改写私有槽，严禁直写公开 `--{c}-bg` / `--{c}-border`**：`.{component}--{color}` **只能**覆写 `--_{c}-*` 内部色板槽，绝不可直接改写公开 `--{c}-bg` 或 `--{c}-border`——借由第 4.4 段位于第 4.3 段之后的同权重级联，私有槽自动驱动 `primary`/`soft`/`outline`/`ghost` 等全部变体变色，既不破坏 `outline`/`ghost` 的透明底/边，也完整保留业务方通过内联 `style="--button-bg: ..."` 局部覆写的最高优先级。
 - **Variant 自足与无默认 `color` 铁律**：
   1. **层级型变体（`primary` / `secondary` / `tertiary`）**表达贯穿整套 UI 的视觉权重阶梯，各组件按自身媒介特性合理诠释其视觉构成（例如按钮的 `primary` 为品牌强调实底反色字，而 `Alert` 的 `primary` 可为表面底 + 强调色标题 + 中性描述），**禁止**机械套用单一配色公式；**材质型变体（`soft` / `outline` / `ghost`）**表达跨组件一致的表面材质语言；
   2. 每个 `.{component}--{variant}` 规则**必须**自带该变体自身的默认视觉色彩变量赋值，做到“变体只做好自己，不依赖组件 JS 拼装默认 `color`”；
-  3. 组件 Props 中的 `color` 未传时严格保持 `undefined`（TS `*.variants.ts` 统一使用 **`defineVariants`** 从类型层禁止设置 `defaultVariants.color`，不输出多余的 `.{component}--{color}` 类名）；仅当业务显式传入 `color` 时，才输出 `.{component}--{color}`，借由六段式顺序（第 4.4 段 `Color` 严格位于第 4.3 段 `Variant` 之后）以同权重级联自然覆盖该变体的内部色板变量。
+  3. 组件 Props 中的 `color` 未传时严格保持 `undefined`（TS `*.variants.ts` 统一使用 **`defineVariants`** 从类型层禁止设置 `defaultVariants.color`，不输出多余的 `.{component}--{color}` 类名）；仅当业务显式传入 `color` 时，才输出 `.{component}--{color}`。
 - 通过正交参数化保持选择器权重极度扁平（原则上维持单一类权重），仅在极少数确实存在视觉耦合的交叉场景（如“小号且纯图标”）才允许编写复合修饰符规则。
 
 ### 5.3 组件样式文件“六段式强制顺序”
 
 **每个组件样式文件从上到下必须严格遵循以下 6 个区块的排列顺序**，顺序即层叠优先级契约，禁止随意颠倒：
 
-| 顺序 | 区块名称 | 必须包含的内容与内部排序规则 |
+| 顺序 | 区块名称 | 必须包含的内容与内部强制排序规则 |
 | :---: | :--- | :--- |
-| **第 1 段** | **局部 Token 声明段** | 在组件根块声明该组件公开可覆写变量与内部私有变量的默认值 |
-| **第 2 段** | **根容器基础结构段** | 根元素的盒模型、布局方式、排版、默认视觉表现、过渡属性声明 |
-| **第 3 段** | **子 Slot 基础结构段** | 按视觉结构从外到内、从上到下的顺序，定义各子 Slot 的基础样式 |
-| **第 4 段** | **维度修饰符段** | 严格按优先级递增排列：**① 尺寸（Size）→ ② 形态/布局（Shape/Layout，如全宽、纯图标）→ ③ 外观变体（Variant）→ ④ 语义色（Color/Intent）→ ⑤ 交叉复合特例（Compound）** |
-| **第 5 段** | **状态覆盖段** | 严格按交互优先级递增排列：**① 悬停态 → ② 键盘聚焦可见态 → ③ 按压激活态 → ④ 业务语义态（选中、展开、高亮）→ ⑤ 校验错误态 → ⑥ 加载与禁用态（永远垫底兜底，压制前面全部交互态）** |
-| **第 6 段** | **动效与自适应段** | 浮层进出场动画（**严格绑定 `@ui-sdk` 原生 `data-starting-style` 与 `data-ending-style`，严禁将退场动画错绑在 `data-closed` 上**）、容器查询排版适配、粗略触控热区补偿与动效降级 |
+| **第 1 段** | **局部 Token 声明段** | 在组件根块分组声明：① 公开可覆写变量默认值 → ② 内部私有色板槽与交互参数（`--_{c}-*`） |
+| **第 2 段** | **根容器基础结构段** | 根元素的定位与层叠隔离（可交互控件必须含 `position: relative` 以承接第 6 段触控热区伪元素，及 `isolation: isolate` 防层叠泄漏）、盒模型、布局、排版、默认视觉表现与**显式分轨 `transition`**（`transform` 走 `--duration-spring` + `--ease-smooth`，色彩/边框/阴影走 `--duration-fast` + `--ease-out`；**禁止** `transition: all`） |
+| **第 3 段** | **子 Slot 基础结构段** | 按视觉结构从外到内、从上到下的顺序，定义各子 Slot（`.{c}__{slot}`，与 DOM `data-slot="{c}-{slot}"` 一一对应）的基础样式 |
+| **第 4 段** | **维度修饰符段** | 严格按优先级递增排列：**4.1 尺寸（Size，移动优先基准高度与按压缩放）→ 4.2 形态/布局（Shape/Layout，如全宽、纯图标）→ 4.3 外观变体（Variant，负责公开变量布线与变体默认私有色）→ 4.4 语义色（Color/Intent，仅覆写私有色板槽）→ 4.5 交叉复合特例（Compound）** |
+| **第 5 段** | **状态覆盖段** | 严格按交互优先级递增排列：**① 悬停态**（必须包裹在 `@media (hover: hover) and (pointer: fine)` 且用 `:hover:not([data-disabled], [data-loading], [data-pending])` 排除非交互态）→ **② 键盘聚焦可见态**（`:focus-visible`）→ **③ 按压激活态**（`:active:not([data-disabled], [data-loading], [data-pending])` 严格后置于悬停态，且**仅在激活态按需声明 `will-change: transform`**，严禁常态常驻合成层）→ **④ 业务语义态**（选中、展开、高亮）→ **⑤ 校验错误态** → **⑥ 加载态（`[data-loading], [data-pending]`，`cursor: progress; transform: none;`）→ ⑦ 禁用态（`[data-disabled]`，`opacity: var(--disabled-opacity); cursor: not-allowed; transform: none;`，永远垫底压制全部前序交互态）** |
+| **第 6 段** | **动效与自适应段** | 严格按 4 小节顺序排列：**① `@keyframes` 与浮层进出场动画**（严格绑定 `@ui-sdk` 原生 `data-starting-style` 与 `data-ending-style`，严禁错绑 `data-closed`）→ **② 移动优先桌面断点与容器查询**（如 `@media (width >= 48rem)` 紧凑高度覆写——**必须位于第 4 段尺寸修饰符之后**，借同权重后置覆盖移动端基准高度，严禁前置）→ **③ 粗略触控隐形热区**（`@media (pointer: coarse)` 下用 `::after` + `inset-block`/`inset-inline` 逻辑计算公式扩展至 `--_{c}-touch-target`）→ **④ 强制高对比度兜底**（`@media (forced-colors: active)` 使用系统关键字如 `ButtonBorder`） |
 
 ---
 
@@ -236,14 +241,14 @@ flowchart TD
 
 1. **[零 `@apply` 校验]** 组件样式文件中是否完全不存在 `@apply` 指令？
 2. **[级联层校验]** 组件样式是否完整包裹在 `@layer components` 中，且无非法 `!important`？
-3. **[六段式顺序校验]** 文件结构是否严格遵循“局部 Token → 根基础 → 子 Slot → 维度修饰符（Size→Shape→Variant→Color→Compound）→ 状态（Hover→Focus→Active→语义→校验→Loading/Disabled）→ 动效与自适应”的顺序？
-4. **[TS 映射层纯净校验]** 对应的 TS 变体映射文件是否仅输出语义类名，未夹带任何视觉原子类？
+3. **[六段式与内部顺序校验]** 文件结构是否严格遵循六段式顺序（局部 Token 公开→私有；根基础显式分轨 `transition` 禁 `all`；子 Slot；维度修饰符 Size→Shape→Variant→Color→Compound；状态 Hover→Focus→Active→语义→校验→Loading→Disabled；第 6 段 Keyframes→桌面断点/容器查询后置→触控热区→高对比度）？
+4. **[TS 映射层纯净与顺序校验]** 对应的 `*.variants.ts` 是否由 `defineVariants` 编写、仅输出语义类名（无视觉原子类、无 `defaultVariants.color`），且 `variants` 键按 `size → variant → color → 布尔修饰符` 排列？
 5. **[主题计算收口校验]** 组件样式中是否不存在现场硬编码的 `color-mix` 比例、魔法色值或魔法 Z-index 数字？
 6. **[浏览器前缀纯净校验]** 源码中是否不存在手写的私有内核前缀？
-7. **[参数化校验]** 尺寸、变体与语义色修饰符是否优先通过改写带命名空间的组件局部 CSS 变量实现，且保持选择器权重扁平？
+7. **[双层变量间接布线校验]** Variant 是否负责将公开 `--{c}-*` 布线到私有 `--_{c}-*` 并赋默认私有色，而 Color 修饰符**仅**覆写私有 `--_{c}-*` 槽位（不直写公开 `--{c}-bg`/`--{c}-border`）且选择器权重扁平？
 8. **[防嵌套污染校验]** 复合组件根节点是否重设了自身私有变量默认值，且全文不存在跨层级的宽松后代选择器？
-9. **[状态与动效协议校验]** 行为状态是否唯一对齐 `@ui-sdk` 的 `data-*` 协议（无 React Aria 双写冗余）？禁用态是否使用 `--disabled-opacity` 免疫背景覆盖？浮层进出场动画是否唯一绑定 `data-starting-style` / `data-ending-style`（严禁错绑 `data-closed`）？
-10. **[悬停与 Top Layer 防误伤校验]** 所有悬停态样式是否均包裹在支持悬停的设备能力媒体查询内，且无核心操作仅悬停可见？父容器泛化子代选择器是否已用 `:not([popover])` 排除 Top Layer 浮层？
+9. **[状态与动效协议校验]** 行为状态是否唯一对齐 `@ui-sdk` 的 `data-*` 协议（无 React Aria 双写冗余）？`:active` 是否排在 `:hover` 之后且仅激活态声明 `will-change: transform`？加载/禁用态是否均复位 `transform: none`，且禁用态使用 `--disabled-opacity` 免疫背景覆盖？浮层进出场动画是否唯一绑定 `data-starting-style` / `data-ending-style`（严禁错绑 `data-closed`）？
+10. **[悬停与 Top Layer 防误伤校验]** 所有悬停态样式是否均包裹在 `@media (hover: hover) and (pointer: fine)` 且排除非交互态（`:not([data-disabled], [data-loading], [data-pending])`），无核心操作仅悬停可见？父容器泛化子代选择器是否已用 `:not([popover])` 排除 Top Layer 浮层？
 11. **[触控与无障碍校验]** 小尺寸交互控件是否在粗略触控设备上有热区补偿与按压反馈？键盘聚焦环与减少动态效果降级是否完整生效？
 12. **[明暗与层级校验]** 控件在亮色与暗黑模式下是否均使用成对语义色（背景 + `-foreground`），且结构容器使用 `surface`、悬浮容器使用 `overlay`？
 13. **[逻辑属性与 RTL 校验]** 组件水平方向的间距、边框、定位与对齐是否全面使用 CSS 逻辑属性（无硬编码物理 `left` / `right`），在 `dir="rtl"` 下布局与图标方向是否正常镜像？

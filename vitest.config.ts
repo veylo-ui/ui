@@ -1,3 +1,4 @@
+import Vue from 'unplugin-vue/vite'
 import { defineConfig } from 'vitest/config'
 import { svgIcon } from './internal/shared/src/svg-icon.ts'
 
@@ -23,6 +24,7 @@ export default defineConfig({
       {
         plugins: [
           svgIcon(),
+          Vue(),
         ],
         test: {
           name: 'vue',
@@ -34,6 +36,7 @@ export default defineConfig({
       {
         plugins: [
           svgIcon(),
+          Vue(),
         ],
         test: {
           name: 'flux',

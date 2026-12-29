@@ -23,7 +23,7 @@ export interface ModuleOptions {
 }
 
 const VUE_COMPONENTS: readonly string[] = [
-  // Touchstone and core components will be registered here as they land in Phase 0/1.
+  'Button',
 ]
 
 const FLUX_COMPONENTS: readonly string[] = [

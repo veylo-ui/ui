@@ -32,6 +32,8 @@ export default antfu(
           registeredComponentsOnly: false,
         },
       ],
+      // Prefix-free PascalCase component names (`Button`, `Input`, `Select`, `Dialog`) are intentional
+      'vue/no-reserved-component-names': 'off',
     },
   },
 )
