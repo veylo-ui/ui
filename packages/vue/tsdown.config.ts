@@ -5,8 +5,10 @@ import Vue from 'unplugin-vue/rolldown'
 export default defineConfig({
   entry: [
     'src/index.ts',
+    'src/components/button/index.ts',
     'src/composables/index.ts',
     'src/types/index.ts',
+    'src/utils/index.ts',
     'src/symbols.ts',
   ],
   format: ['esm'],

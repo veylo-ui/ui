@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COLORS, CONFIG_CONTEXT_KEY, SIZES, tv, VARIANTS } from '../index'
+import { COLORS, CONFIG_CONTEXT_KEY, defineVariants, SIZES, VARIANTS } from '../index'
 
 describe('@veylo-ui/vue foundation', () => {
   it('exports locked low-hallucination design vocabularies', () => {
@@ -23,7 +23,7 @@ describe('@veylo-ui/vue foundation', () => {
   })
 
   it('composes pure BEM classes via tailwind-variants/lite with omitted color staying undefined', () => {
-    const buttonVariants = tv({
+    const buttonVariants = defineVariants({
       base: 'button',
       variants: {
         size: {

@@ -1,0 +1,377 @@
+/* Button Component Stylesheet — Strict Six-Section Code (styles-architecture.md §5.2-5.3) */
+@layer components {
+  /* -------------------------------------------------------------------------
+   * 1. Local Token Declarations
+   * ------------------------------------------------------------------------- */
+  .button {
+    /* Public customization contract (HeroUI v3 exact baseline) */
+    --button-height: 2.5rem;
+    --button-padding-inline: 1rem;
+    --button-radius: var(--radius-3xl);
+    --button-font-size: 0.875rem;
+    --button-gap: 0.5rem;
+    --button-icon-size: 1rem;
+    --button-bg: var(--_button-color);
+    --button-bg-hover: var(--_button-color-hover);
+    --button-bg-active: var(--_button-color-active);
+    --button-fg: var(--_button-color-fg);
+    --button-border: transparent;
+    --button-shadow: none;
+
+    /* Internal semantic palette slots (populated by Variant defaults, optionally overridden by Color) */
+    --_button-color: var(--accent);
+    --_button-color-fg: var(--accent-foreground);
+    --_button-color-hover: var(--accent-hover);
+    --_button-color-active: var(--accent-active);
+    --_button-color-soft: var(--accent-soft);
+    --_button-color-soft-hover: var(--accent-soft-hover);
+    --_button-color-soft-active: var(--accent-soft-active);
+    --_button-color-soft-fg: var(--accent-soft-foreground);
+    --_button-color-border: var(--accent-border);
+    --_button-outline-hover: var(--default-soft-hover);
+    --_button-outline-active: var(--default-soft-hover);
+    --_button-ghost-hover: var(--default);
+    --_button-ghost-active: var(--default);
+    --_button-active-scale: 0.97;
+    --_button-touch-target: 2.75rem;
+
+    /* -----------------------------------------------------------------------
+     * 2. Root Container Base Structure
+     * ----------------------------------------------------------------------- */
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: fit-content;
+    block-size: var(--button-height);
+    padding-inline: var(--button-padding-inline);
+    padding-block: 0;
+    gap: var(--button-gap);
+    border: 1px solid var(--button-border);
+    border-radius: var(--button-radius);
+    background-color: var(--button-bg);
+    color: var(--button-fg);
+    font-family: inherit;
+    font-size: var(--button-font-size);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    vertical-align: middle;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: var(--button-shadow);
+    transform-origin: center;
+
+    /* HeroUI v3 split-track motion: fast color response (100ms ease-out) + smooth press spring (250ms ease) */
+    transition:
+      transform var(--duration-spring) var(--ease-smooth),
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out);
+  }
+
+  /* -------------------------------------------------------------------------
+   * 3. Sub-Slot Base Structure
+   * ------------------------------------------------------------------------- */
+  .button__content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+  }
+
+  .button__start,
+  .button__end,
+  .button__spinner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    inline-size: var(--button-icon-size);
+    block-size: var(--button-icon-size);
+  }
+
+  .button__spinner {
+    animation: button-spin 0.75s linear infinite;
+  }
+
+  /* -------------------------------------------------------------------------
+   * 4. Dimension Modifiers (Size -> Shape -> Variant -> Color -> Compound)
+   * ------------------------------------------------------------------------- */
+
+  /* 4.1 Size (Mobile-first HeroUI v3 heights + per-size press scale; tightened at >= 48rem in §6) */
+  .button--sm {
+    --button-height: 2.25rem;
+    --button-padding-inline: 0.75rem;
+    --button-font-size: 0.8125rem;
+    --button-gap: 0.375rem;
+    --button-icon-size: 0.875rem;
+    --_button-active-scale: 0.98;
+  }
+
+  .button--md {
+    --button-height: 2.5rem;
+    --button-padding-inline: 1rem;
+    --button-font-size: 0.875rem;
+    --button-gap: 0.5rem;
+    --button-icon-size: 1rem;
+    --_button-active-scale: 0.97;
+  }
+
+  .button--lg {
+    --button-height: 2.75rem;
+    --button-padding-inline: 1rem;
+    --button-font-size: 1rem;
+    --button-gap: 0.5rem;
+    --button-icon-size: 1.125rem;
+    --_button-active-scale: 0.96;
+  }
+
+  /* 4.2 Shape / Layout */
+  .button--full-width {
+    inline-size: 100%;
+  }
+
+  .button--icon-only {
+    inline-size: var(--button-height);
+    padding-inline: 0;
+  }
+
+  /* 4.3 Variant (Self-contained: each variant owns its HeroUI v3 default palette) */
+  .button--primary {
+    --_button-color: var(--accent);
+    --_button-color-fg: var(--accent-foreground);
+    --_button-color-hover: var(--accent-hover);
+    --_button-color-active: var(--accent-active);
+    --button-bg: var(--_button-color);
+    --button-bg-hover: var(--_button-color-hover);
+    --button-bg-active: var(--_button-color-active);
+    --button-fg: var(--_button-color-fg);
+    --button-border: transparent;
+    --button-shadow: none;
+  }
+
+  .button--secondary {
+    --_button-color-soft-fg: var(--accent-soft-foreground);
+    --button-bg: var(--default);
+    --button-bg-hover: var(--default-hover);
+    --button-bg-active: var(--default-active);
+    --button-fg: var(--_button-color-soft-fg);
+    --button-border: transparent;
+    --button-shadow: none;
+  }
+
+  .button--tertiary {
+    --_button-color-soft-fg: var(--default-foreground);
+    --button-bg: var(--default);
+    --button-bg-hover: var(--default-hover);
+    --button-bg-active: var(--default-active);
+    --button-fg: var(--_button-color-soft-fg);
+    --button-border: transparent;
+    --button-shadow: none;
+  }
+
+  .button--soft {
+    --_button-color-soft: var(--accent-soft);
+    --_button-color-soft-hover: var(--accent-soft-hover);
+    --_button-color-soft-active: var(--accent-soft-active);
+    --_button-color-soft-fg: var(--accent-soft-foreground);
+    --button-bg: var(--_button-color-soft);
+    --button-bg-hover: var(--_button-color-soft-hover);
+    --button-bg-active: var(--_button-color-soft-active);
+    --button-fg: var(--_button-color-soft-fg);
+    --button-border: transparent;
+    --button-shadow: none;
+  }
+
+  .button--outline {
+    --_button-color-soft-fg: var(--default-foreground);
+    --_button-color-border: var(--border);
+    --_button-outline-hover: var(--default-soft-hover);
+    --_button-outline-active: var(--default-soft-hover);
+    --button-bg: transparent;
+    --button-bg-hover: var(--_button-outline-hover);
+    --button-bg-active: var(--_button-outline-active);
+    --button-fg: var(--_button-color-soft-fg);
+    --button-border: var(--_button-color-border);
+    --button-shadow: none;
+  }
+
+  .button--ghost {
+    --_button-color-soft-fg: var(--default-foreground);
+    --_button-ghost-hover: var(--default);
+    --_button-ghost-active: var(--default);
+    --button-bg: transparent;
+    --button-bg-hover: var(--_button-ghost-hover);
+    --button-bg-active: var(--_button-ghost-active);
+    --button-fg: var(--_button-color-soft-fg);
+    --button-border: transparent;
+    --button-shadow: none;
+  }
+
+  /* 4.4 Color / Intent (Optional override: applied only when `color` prop is explicitly set) */
+  .button--default {
+    --_button-color: var(--default);
+    --_button-color-fg: var(--default-foreground);
+    --_button-color-hover: var(--default-hover);
+    --_button-color-active: var(--default-active);
+    --_button-color-soft: var(--default-soft);
+    --_button-color-soft-hover: var(--default-soft-hover);
+    --_button-color-soft-active: var(--default-soft-active);
+    --_button-color-soft-fg: var(--default-soft-foreground);
+    --_button-color-border: var(--default-border);
+    --_button-outline-hover: var(--default-soft-hover);
+    --_button-outline-active: var(--default-soft-hover);
+    --_button-ghost-hover: var(--default);
+    --_button-ghost-active: var(--default);
+  }
+
+  .button--accent {
+    --_button-color: var(--accent);
+    --_button-color-fg: var(--accent-foreground);
+    --_button-color-hover: var(--accent-hover);
+    --_button-color-active: var(--accent-active);
+    --_button-color-soft: var(--accent-soft);
+    --_button-color-soft-hover: var(--accent-soft-hover);
+    --_button-color-soft-active: var(--accent-soft-active);
+    --_button-color-soft-fg: var(--accent-soft-foreground);
+    --_button-color-border: var(--accent-border);
+    --_button-outline-hover: var(--accent-soft);
+    --_button-outline-active: var(--accent-soft-hover);
+    --_button-ghost-hover: var(--accent-soft);
+    --_button-ghost-active: var(--accent-soft-hover);
+  }
+
+  .button--success {
+    --_button-color: var(--success);
+    --_button-color-fg: var(--success-foreground);
+    --_button-color-hover: var(--success-hover);
+    --_button-color-active: var(--success-active);
+    --_button-color-soft: var(--success-soft);
+    --_button-color-soft-hover: var(--success-soft-hover);
+    --_button-color-soft-active: var(--success-soft-active);
+    --_button-color-soft-fg: var(--success-soft-foreground);
+    --_button-color-border: var(--success-border);
+    --_button-outline-hover: var(--success-soft);
+    --_button-outline-active: var(--success-soft-hover);
+    --_button-ghost-hover: var(--success-soft);
+    --_button-ghost-active: var(--success-soft-hover);
+  }
+
+  .button--warning {
+    --_button-color: var(--warning);
+    --_button-color-fg: var(--warning-foreground);
+    --_button-color-hover: var(--warning-hover);
+    --_button-color-active: var(--warning-active);
+    --_button-color-soft: var(--warning-soft);
+    --_button-color-soft-hover: var(--warning-soft-hover);
+    --_button-color-soft-active: var(--warning-soft-active);
+    --_button-color-soft-fg: var(--warning-soft-foreground);
+    --_button-color-border: var(--warning-border);
+    --_button-outline-hover: var(--warning-soft);
+    --_button-outline-active: var(--warning-soft-hover);
+    --_button-ghost-hover: var(--warning-soft);
+    --_button-ghost-active: var(--warning-soft-hover);
+  }
+
+  .button--danger {
+    --_button-color: var(--danger);
+    --_button-color-fg: var(--danger-foreground);
+    --_button-color-hover: var(--danger-hover);
+    --_button-color-active: var(--danger-active);
+    --_button-color-soft: var(--danger-soft);
+    --_button-color-soft-hover: var(--danger-soft-hover);
+    --_button-color-soft-active: var(--danger-soft-active);
+    --_button-color-soft-fg: var(--danger-soft-foreground);
+    --_button-color-border: var(--danger-border);
+    --_button-outline-hover: var(--danger-soft);
+    --_button-outline-active: var(--danger-soft-hover);
+    --_button-ghost-hover: var(--danger-soft);
+    --_button-ghost-active: var(--danger-soft-hover);
+  }
+
+  /* 4.5 Compound Special Cases */
+  .button--sm.button--icon-only {
+    --button-icon-size: 0.9375rem;
+  }
+
+  /* -------------------------------------------------------------------------
+   * 5. State Overrides (Hover -> Focus -> Active -> Loading -> Disabled)
+   * ------------------------------------------------------------------------- */
+  @media (hover: hover) and (pointer: fine) {
+    .button:hover:not([data-disabled], [data-loading], [data-pending]) {
+      background-color: var(--button-bg-hover);
+    }
+  }
+
+  .button:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .button:active:not([data-disabled], [data-loading], [data-pending]) {
+    will-change: transform;
+    background-color: var(--button-bg-active);
+    transform: scale(var(--_button-active-scale));
+  }
+
+  .button[data-loading],
+  .button[data-pending] {
+    cursor: progress;
+    transform: none;
+  }
+
+  .button[data-disabled] {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* -------------------------------------------------------------------------
+   * 6. Motion & Adaptive (Keyframes, Desktop Heights, Touch Hit-Area, High Contrast)
+   * ------------------------------------------------------------------------- */
+  @keyframes button-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (width >= 48rem) {
+    .button {
+      --button-height: 2.25rem;
+    }
+
+    .button--sm {
+      --button-height: 2rem;
+    }
+
+    .button--md {
+      --button-height: 2.25rem;
+    }
+
+    .button--lg {
+      --button-height: 2.5rem;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .button--sm::after,
+    .button--icon-only::after {
+      content: "";
+      position: absolute;
+      inset-block: calc((var(--_button-touch-target) - var(--button-height)) / -2);
+      inset-inline: calc((var(--_button-touch-target) - var(--button-height)) / -2);
+      border-radius: inherit;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .button {
+      border-color: ButtonBorder;
+    }
+  }
+}

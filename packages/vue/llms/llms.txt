@@ -26,4 +26,4 @@
 
 | Component | When to Use | Card Path |
 | :--- | :--- | :--- |
-| *(Phase 0 skeleton — touchstone component micro-cards will be registered here with each RFC)* | — | `./llms/components/` |
+| `Button` | Primary/secondary actions, opt-in async `wait()` loading, and `#render` links | `./llms/components/button.md` |

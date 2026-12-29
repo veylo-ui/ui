@@ -25,7 +25,14 @@ function toggleDir() {
   >
     <header class="border-b border-border bg-surface">
       <div class="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-        <span class="text-sm font-semibold tracking-tight">Veylo UI · Phase 0 Harness</span>
+        <div class="flex items-center gap-4">
+          <NuxtLink to="/" class="text-sm font-semibold tracking-tight">
+            Veylo UI · Phase 0 Harness
+          </NuxtLink>
+          <NuxtLink to="/components/button" class="text-xs font-medium text-muted hover:text-foreground">
+            Button
+          </NuxtLink>
+        </div>
         <div class="flex items-center gap-2">
           <button
             type="button"
