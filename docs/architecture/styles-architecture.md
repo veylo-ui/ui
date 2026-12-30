@@ -137,8 +137,8 @@ flowchart TD
 ### 4.3 TS 变体映射层纯净性铁律与 `defineVariants` 编译期治理
 
 - 变体映射层统一通过零运行时消耗的治理包装器 **`defineVariants`**（底层基于 `tailwind-variants/lite`，零 `tailwind-merge`）编写，唯一职责是将组件 Props 映射为稳定的语义类名列表。
-- `defineVariants` 在编译期直接锁死设计系统词表防漂移：① 若声明 `size`，必须完整覆盖 `Size`（`sm | md | lg`）且拒绝多余键；② 若声明 `variant`，必须包含强制 `primary` 且仅允许受控 `Variant` 子集；③ 若声明 `color`，必须完整覆盖 `Color`（拒绝 `info` 等非法键）；④ 类型层直接禁止填写 `defaultVariants.color`。
-- **`*.variants.ts` 固定书写顺序**：`base` → `variants`（内部键严格对齐 CSS 第 4 段顺序：**`size` → `variant` → `color` → 布尔布局修饰符**，如 `fullWidth`、`iconOnly`）→ `defaultVariants`（仅声明 `size` / `variant`）。布尔布局修饰符只写 `true: '{component}--xxx'`（不写 `false: ''`），SFC 传入 `props.xxx || undefined`。
+- `defineVariants` 在编译期直接锁死设计系统词表防漂移：① 若声明 `size`，必须完整覆盖 `Size`（`sm | md | lg`）且拒绝多余键；② 若声明 `variant`，必须包含强制 `primary` 且仅允许受控 `Variant` 子集；③ 若声明 `color`，必须完整覆盖 `Color`（拒绝 `info` 等非法键）；④ 若声明 `orientation`，必须完整覆盖 `Orientation`（`horizontal | vertical`）且拒绝多余键；⑤ 类型层直接禁止填写 `defaultVariants.color`。
+- **`*.variants.ts` 固定书写顺序与布尔变体防坑**：`base` → `variants`（内部键严格对齐 CSS 第 4 段顺序：**`size` → `variant` → `color` → `orientation` → 布尔布局修饰符**，如 `fullWidth`、`iconOnly`、`separator`）→ `defaultVariants`（仅声明非 `color` 的默认值）。仅在 `true` 时输出类的布尔修饰符写 `true: '{component}--xxx'`（`tailwind-variants/lite` 原生接受 `boolean` 与 `undefined`，SFC 直接传 `props.xxx` 即可，无需手写 `|| undefined`）；若布尔修饰符**默认开启、仅在 `false` 时输出类**（如 `separator` 默认 `true`，`false` 输出 `button-group--no-separator`），**必须**显式写出 `true: ''` 并在 `defaultVariants` 设为 `true`，防止 `tailwind-variants/lite` 将未传的 `undefined` 隐式转成 `'false'` 误触发修饰类。
 - **禁止**在 TS 变体映射层书写任何具体视觉样式工具类，避免同一组件的样式真相割裂在 TS 与 CSS 两个文件中。
 
 ---
@@ -179,7 +179,7 @@ flowchart TD
 | **第 2 段** | **根容器基础结构段** | 根元素的定位与层叠隔离（可交互控件必须含 `position: relative` 以承接第 6 段触控热区伪元素，及 `isolation: isolate` 防层叠泄漏）、盒模型、布局、排版、默认视觉表现与**显式分轨 `transition`**（`transform` 走 `--duration-spring` + `--ease-smooth`，色彩/边框/阴影走 `--duration-fast` + `--ease-out`；**禁止** `transition: all`） |
 | **第 3 段** | **子 Slot 基础结构段** | 按视觉结构从外到内、从上到下的顺序，定义各子 Slot（`.{c}__{slot}`，与 DOM `data-slot="{c}-{slot}"` 一一对应）的基础样式 |
 | **第 4 段** | **维度修饰符段** | 严格按优先级递增排列：**4.1 尺寸（Size，移动优先基准高度与按压缩放）→ 4.2 形态/布局（Shape/Layout，如全宽、纯图标）→ 4.3 外观变体（Variant，负责公开变量布线与变体默认私有色）→ 4.4 语义色（Color/Intent，仅覆写私有色板槽）→ 4.5 交叉复合特例（Compound）** |
-| **第 5 段** | **状态覆盖段** | 严格按交互优先级递增排列：**① 悬停态**（必须包裹在 `@media (hover: hover) and (pointer: fine)` 且用 `:hover:not([data-disabled], [data-loading], [data-pending])` 排除非交互态）→ **② 键盘聚焦可见态**（`:focus-visible`）→ **③ 按压激活态**（`:active:not([data-disabled], [data-loading], [data-pending])` 严格后置于悬停态，且**仅在激活态按需声明 `will-change: transform`**，严禁常态常驻合成层）→ **④ 业务语义态**（选中、展开、高亮）→ **⑤ 校验错误态** → **⑥ 加载态（`[data-loading], [data-pending]`，`cursor: progress; transform: none;`）→ ⑦ 禁用态（`[data-disabled]`，`opacity: var(--disabled-opacity); cursor: not-allowed; transform: none;`，永远垫底压制全部前序交互态）** |
+| **第 5 段** | **状态覆盖段** | 严格按交互优先级递增排列：**① 悬停态**（必须包裹在 `@media (hover: hover) and (pointer: fine)` 且用 `:hover:not([data-disabled], [data-loading], [data-pending])` 排除非交互态）→ **② 键盘聚焦可见态**（`:focus-visible`）→ **③ 按压激活态**（`:active:not([data-disabled], [data-loading], [data-pending])` 严格后置于悬停态；**禁止**在常态常驻 `will-change: transform` / `translateZ(0)` 浪费显存，也**禁止**在 `:hover`/`:active` 动态声明 `will-change: transform`——交互瞬间临时升/降 GPU 合成层会在高 DPI 缩放下触发亚像素到整像素对齐跳动，在 `ButtonGroup` 接缝与 `1px` 分割线上尤为刺眼；直接交由浏览器对 `transition: transform` 自动硬件合成）→ **④ 业务语义态**（选中、展开、高亮）→ **⑤ 校验错误态** → **⑥ 加载态（`[data-loading], [data-pending]`，`cursor: progress; transform: none;`）→ ⑦ 禁用态（`[data-disabled]`，`opacity: var(--disabled-opacity); cursor: not-allowed; transform: none;`，永远垫底压制全部前序交互态）** |
 | **第 6 段** | **动效与自适应段** | 严格按 4 小节顺序排列：**① `@keyframes` 与浮层进出场动画**（严格绑定 `@ui-sdk` 原生 `data-starting-style` 与 `data-ending-style`，严禁错绑 `data-closed`）→ **② 移动优先桌面断点与容器查询**（如 `@media (width >= 48rem)` 紧凑高度覆写——**必须位于第 4 段尺寸修饰符之后**，借同权重后置覆盖移动端基准高度，严禁前置）→ **③ 粗略触控隐形热区**（`@media (pointer: coarse)` 下用 `::after` + `inset-block`/`inset-inline` 逻辑计算公式扩展至 `--_{c}-touch-target`）→ **④ 强制高对比度兜底**（`@media (forced-colors: active)` 使用系统关键字如 `ButtonBorder`） |
 
 ---
@@ -197,7 +197,10 @@ flowchart TD
 
 1. **命名空间隔离**：不同组件私有变量严格使用各自组件前缀，跨组件嵌套（如卡片内嵌按钮与输入框）绝对零变量冲突。
 2. **同类嵌套截断**：任何支持嵌套的复合组件，其根块（第 1 段）**必须**显式重设全部本组件私有变量的默认值，从而天然截断外层同类组件的 CSS 继承链。
-3. **严禁宽松后代选择器**：组件样式中**禁止**使用跨层级的宽松后代选择器去控制子 Slot（例如用根修饰符跨多层去改子元素样式）；子 Slot 样式只匹配自身类名与自身 `data-*` 属性（极少数永不嵌套的简单原子组件可酌情使用直系子代选择器）。
+3. **严禁宽松后代选择器，容器协同走直系子代 + Level 4 位置选择器**：组件样式中**禁止**使用跨层级的宽松后代选择器去控制子 Slot 或子组件（例如 `.button-group .button` 在 `@ui-sdk` 原生 Top Layer 下会误伤打开态 `[popover]` 内的按钮）；子 Slot 样式只匹配自身类名与自身 `data-*` 属性。容器对直系原子子组件的拼接协同（如 `ButtonGroup` 控制子 `Button` 的圆角、自动 `::before` 分割线与 `outline` 去内边）**必须**遵守三条纪律：
+   - 原子组件样式表（如 `button.css`）**严禁**反向提及容器类名，保持单向解耦；
+   - 位置匹配一律使用直系子代 `>` + CSS Selectors Level 4 **`:nth-child(1 of .{child})` / `:nth-last-child(1 of .{child})`**（替代脆弱的 `:first-child` / `:last-child` / `:first-of-type`，同时免疫 Top Layer `[popover]` 兄弟节点与 `#render` 混排 `<button>`/`<a>` 标签），且单子节点须用 `:not(:nth-last-child(1 of .{child}))` 避免误剥边框；
+   - 嵌套容器分组间距优先使用原生 **`:has(> .{container})`** 与 **`:not(:has(> .{container}))`** 自动区分“贴合组”与“嵌套外层分组容器”，零多余布局 Prop。
 
 ---
 
@@ -247,7 +250,7 @@ flowchart TD
 6. **[浏览器前缀纯净校验]** 源码中是否不存在手写的私有内核前缀？
 7. **[双层变量间接布线校验]** Variant 是否负责将公开 `--{c}-*` 布线到私有 `--_{c}-*` 并赋默认私有色，而 Color 修饰符**仅**覆写私有 `--_{c}-*` 槽位（不直写公开 `--{c}-bg`/`--{c}-border`）且选择器权重扁平？
 8. **[防嵌套污染校验]** 复合组件根节点是否重设了自身私有变量默认值，且全文不存在跨层级的宽松后代选择器？
-9. **[状态与动效协议校验]** 行为状态是否唯一对齐 `@ui-sdk` 的 `data-*` 协议（无 React Aria 双写冗余）？`:active` 是否排在 `:hover` 之后且仅激活态声明 `will-change: transform`？加载/禁用态是否均复位 `transform: none`，且禁用态使用 `--disabled-opacity` 免疫背景覆盖？浮层进出场动画是否唯一绑定 `data-starting-style` / `data-ending-style`（严禁错绑 `data-closed`）？
+9. **[状态与动效协议校验]** 行为状态是否唯一对齐 `@ui-sdk` 的 `data-*` 协议（无 React Aria 双写冗余）？`:active` 是否排在 `:hover` 之后且既无常态也无 `:hover`/`:active` 动态 `will-change: transform`（防合成层升/降抖动与显存浪费）？加载/禁用态是否均复位 `transform: none`，且禁用态使用 `--disabled-opacity` 免疫背景覆盖？浮层进出场动画是否唯一绑定 `data-starting-style` / `data-ending-style`（严禁错绑 `data-closed`）？
 10. **[悬停与 Top Layer 防误伤校验]** 所有悬停态样式是否均包裹在 `@media (hover: hover) and (pointer: fine)` 且排除非交互态（`:not([data-disabled], [data-loading], [data-pending])`），无核心操作仅悬停可见？父容器泛化子代选择器是否已用 `:not([popover])` 排除 Top Layer 浮层？
 11. **[触控与无障碍校验]** 小尺寸交互控件是否在粗略触控设备上有热区补偿与按压反馈？键盘聚焦环与减少动态效果降级是否完整生效？
 12. **[明暗与层级校验]** 控件在亮色与暗黑模式下是否均使用成对语义色（背景 + `-foreground`），且结构容器使用 `surface`、悬浮容器使用 `overlay`？

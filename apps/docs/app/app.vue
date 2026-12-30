@@ -32,6 +32,9 @@ function toggleDir() {
           <NuxtLink to="/components/button" class="text-xs font-medium text-muted hover:text-foreground">
             Button
           </NuxtLink>
+          <NuxtLink to="/components/button-group" class="text-xs font-medium text-muted hover:text-foreground">
+            ButtonGroup
+          </NuxtLink>
         </div>
         <div class="flex items-center gap-2">
           <button

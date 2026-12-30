@@ -1,0 +1,155 @@
+/* ButtonGroup Component Stylesheet — Strict Six-Section Code (styles-architecture.md §5.2-5.3) */
+@layer components {
+  /* -------------------------------------------------------------------------
+   * 1. Local Token Declarations (Explicitly reset on root to truncate nested inheritance)
+   * ------------------------------------------------------------------------- */
+  .button-group {
+    --button-group-radius: var(--radius-3xl);
+    --button-group-nested-gap: 0.5rem;
+    --button-group-separator-size: 1px;
+    --button-group-separator-length: 50%;
+    --button-group-separator-opacity: 0.15;
+
+    /* -----------------------------------------------------------------------
+     * 2. Root Container Base Structure
+     * ----------------------------------------------------------------------- */
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+
+  /* -------------------------------------------------------------------------
+   * 3. Direct-Child Joined Coordination (Strict `>` + `:nth-child(1 of .button)`
+   *    to stay immune to Top Layer `[popover]` siblings & `#render` tag mixes)
+   * ------------------------------------------------------------------------- */
+  .button-group:not(:has(> .button-group)) > .button {
+    border-radius: 0;
+  }
+
+  /* Horizontal outer logical corners (single child matches both -> all 4 corners rounded) */
+  .button-group--horizontal:not(:has(> .button-group)) > .button:nth-child(1 of .button) {
+    border-start-start-radius: var(--button-group-radius);
+    border-end-start-radius: var(--button-group-radius);
+  }
+
+  .button-group--horizontal:not(:has(> .button-group)) > .button:nth-last-child(1 of .button) {
+    border-start-end-radius: var(--button-group-radius);
+    border-end-end-radius: var(--button-group-radius);
+  }
+
+  /* Vertical outer logical corners & flush cross-axis alignment */
+  .button-group--vertical:not(:has(> .button-group)) > .button {
+    inline-size: 100%;
+  }
+
+  .button-group--vertical:not(:has(> .button-group)) > .button:nth-child(1 of .button) {
+    border-start-start-radius: var(--button-group-radius);
+    border-start-end-radius: var(--button-group-radius);
+  }
+
+  .button-group--vertical:not(:has(> .button-group)) > .button:nth-last-child(1 of .button) {
+    border-end-start-radius: var(--button-group-radius);
+    border-end-end-radius: var(--button-group-radius);
+  }
+
+  /* Automatic hairline separator via `::before` (`::after` is reserved for coarse touch target) */
+  .button-group:not(.button-group--no-separator, :has(> .button-group)) > .button:not(:nth-child(1 of .button))::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    border-radius: var(--radius-xs);
+    background-color: currentcolor;
+    opacity: var(--button-group-separator-opacity);
+    transition: opacity var(--duration-micro) var(--ease-smooth);
+  }
+
+  .button-group--horizontal:not(.button-group--no-separator, :has(> .button-group)) > .button:not(:nth-child(1 of .button))::before {
+    inset-inline-start: calc(var(--button-group-separator-size) * -1);
+    inset-block-start: calc((100% - var(--button-group-separator-length)) / 2);
+    inline-size: var(--button-group-separator-size);
+    block-size: var(--button-group-separator-length);
+  }
+
+  .button-group--vertical:not(.button-group--no-separator, :has(> .button-group)) > .button:not(:nth-child(1 of .button))::before {
+    inset-inline-start: calc((100% - var(--button-group-separator-length)) / 2);
+    inset-block-start: calc(var(--button-group-separator-size) * -1);
+    inline-size: var(--button-group-separator-length);
+    block-size: var(--button-group-separator-size);
+  }
+
+  /* HeroUI v3 outline coordination: strip adjacent inner borders while preserving single-child borders */
+  .button-group--horizontal:not(:has(> .button-group)) > .button--outline:nth-child(1 of .button):not(:nth-last-child(1 of .button)) {
+    border-inline-end-width: 0;
+  }
+
+  .button-group--horizontal:not(:has(> .button-group)) > .button--outline:nth-last-child(1 of .button):not(:nth-child(1 of .button)) {
+    border-inline-start-width: 0;
+  }
+
+  .button-group--horizontal:not(:has(> .button-group)) > .button--outline:not(:nth-child(1 of .button), :nth-last-child(1 of .button)) {
+    border-inline-width: 0;
+  }
+
+  .button-group--vertical:not(:has(> .button-group)) > .button--outline:nth-child(1 of .button):not(:nth-last-child(1 of .button)) {
+    border-block-end-width: 0;
+  }
+
+  .button-group--vertical:not(:has(> .button-group)) > .button--outline:nth-last-child(1 of .button):not(:nth-child(1 of .button)) {
+    border-block-start-width: 0;
+  }
+
+  .button-group--vertical:not(:has(> .button-group)) > .button--outline:not(:nth-child(1 of .button), :nth-last-child(1 of .button)) {
+    border-block-width: 0;
+  }
+
+  /* Prevent fixed-width buttons (e.g. split-button icon triggers) from shrinking inside horizontal groups */
+  .button-group--horizontal > .button:not(.button--full-width) {
+    flex-shrink: 0;
+  }
+
+  /* -------------------------------------------------------------------------
+   * 4. Dimension Modifiers (Orientation -> Full-Width -> Nested Cluster)
+   * ------------------------------------------------------------------------- */
+  .button-group--horizontal {
+    flex-direction: row;
+  }
+
+  .button-group--vertical {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .button-group--full-width {
+    inline-size: 100%;
+  }
+
+  .button-group:has(> .button-group) {
+    gap: var(--button-group-nested-gap);
+  }
+
+  /* -------------------------------------------------------------------------
+   * 5. State Overrides
+   * ------------------------------------------------------------------------- */
+
+  /* Suppress press scale in attached mode so joined seams stay flush */
+  .button-group:not(:has(> .button-group)) > .button:active:not([data-disabled], [data-loading], [data-pending]) {
+    transform: none;
+  }
+
+  /* Raise focused button so outward focus ring renders above adjacent siblings */
+  .button-group:not(:has(> .button-group)) > .button:focus-visible {
+    z-index: 1;
+  }
+
+  /* -------------------------------------------------------------------------
+   * 6. Motion & Adaptive
+   * ------------------------------------------------------------------------- */
+  @media (forced-colors: active) {
+    .button-group:not(.button-group--no-separator, :has(> .button-group)) > .button:not(:nth-child(1 of .button))::before {
+      background-color: ButtonBorder;
+      opacity: 1;
+    }
+  }
+}

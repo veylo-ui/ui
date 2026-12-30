@@ -314,7 +314,6 @@
   }
 
   .button:active:not([data-disabled], [data-loading], [data-pending]) {
-    will-change: transform;
     background-color: var(--button-bg-active);
     transform: scale(var(--_button-active-scale));
   }

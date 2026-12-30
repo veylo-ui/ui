@@ -6,6 +6,7 @@ export default defineConfig({
   entry: [
     'src/index.ts',
     'src/components/button/index.ts',
+    'src/components/button-group/index.ts',
     'src/composables/index.ts',
     'src/types/index.ts',
     'src/utils/index.ts',
