@@ -91,8 +91,8 @@ export function useButton(options: UseButtonOptions = {}): UseButtonReturn {
     const loading = isLoading.value
     return {
       attrs: toValue(options.attrs),
-      ref: setEl,
       extend: {
+        'ref': setEl,
         'data-loading': dataAttr(loading),
         'aria-busy': ariaAttr(loading),
         'aria-disabled': ariaAttr(loading && !isDisabled.value),

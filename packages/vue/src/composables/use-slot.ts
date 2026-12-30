@@ -4,49 +4,188 @@ import type { ComponentPublicInstance, ComputedRef } from 'vue'
 import { computed } from 'vue'
 import { mergeSpaceDelimited, SPACE_DELIMITED_ARIA_KEYS } from '../utils/compose-props'
 
+/** Matches Vue event prop keys (`onClick`, `onUpdate:modelValue`, `on:custom`), excluding attrs like `once`. */
+const ON_RE = /^on[^a-z]/
+
+type EventHandler = (...args: unknown[]) => unknown
+
 /**
- * Callback ref accepted by `@ui-sdk/vue`'s internal WeakMap-cached `bothRefs`.
- * Strictly typed as a function (not a Vue `Ref` object) because `bothRefs` invokes `ref(el)` directly.
+ * Callback ref accepted by `useSlot` (Vue `Ref` objects are rejected at compile time).
  */
 export type SlotRefCallback = (
   el: Element | ComponentPublicInstance | null,
 ) => void
 
+/**
+ * Attribute extension map accepted by `useSlot`.
+ */
+export type SlotExtendAttrs = Record<string, unknown> & {
+  ref?: SlotRefCallback
+}
+
 export interface UseSlotOptions<
   P extends Primitive,
   S extends SlotName<P>,
 > {
-  /** Optional consumer attrs forwarded into `@ui-sdk` `handle.slot` (`takeOwnId`, `yieldToAuthor`, user-first listeners). */
+  /** Consumer attrs forwarded into `handle.slot`. */
   attrs?: Record<string, unknown>
-  /** Optional slot-specific props forwarded as the 2nd argument to `handle.slot`. */
+  /** Slot-specific props forwarded as the 2nd argument to `handle.slot`. */
   slotProps?: PropsOf<P, S>
   /**
-   * Optional internal callback ref (e.g. `setEl` from `useElementRef`).
-   * Handed directly to `@ui-sdk` `handle.slot` so its built-in WeakMap `bothRefs`
-   * merges it stably with the primitive's `partRef`.
+   * Slot-level attribute extensions.
+   * Undefined values are skipped.
+   * Scalar attributes preserve falsy values.
+   * Refs, classes, styles, and listeners follow their own merge rules.
    */
-  ref?: SlotRefCallback
-  /**
-   * Post-slot attribute extension (aligned with `@ui-sdk/vue` `usePart`'s `extend`).
-   * Runs AFTER `handle.slot` so component-level state attrs (`data-loading`, `aria-busy`, etc.)
-   * are never overwritten by `@ui-sdk` defaults, while space-delimited ARIA attributes
-   * (`aria-describedby`, `aria-controls`, etc.) are deduplicated and joined rather than clobbered.
-   */
-  extend?: Record<string, unknown>
+  extend?: SlotExtendAttrs
+}
+
+interface PreparedSlotAttrs {
+  user: Record<string, unknown> | undefined
+  post: Record<string, unknown> | undefined
+}
+
+function collectHandlers(value: unknown, out: EventHandler[]): void {
+  if (typeof value === 'function') {
+    if (!out.includes(value as EventHandler))
+      out.push(value as EventHandler)
+  }
+  else if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++)
+      collectHandlers(value[i], out)
+  }
 }
 
 /**
- * Internal bridge between Veylo headless composables and `@ui-sdk/vue`'s `handle.slot`.
+ * Merges `attrs.on*` (first) and `extend.on*` (second) when an extension provides an event listener:
+ * flattens nested arrays, deduplicates by function identity in first-seen order, returns a bare
+ * function for a single callback and a flat array for multiple callbacks.
+ * Only invoked when `extend` contains the event key; single-side `attrs` events pass through as-is.
+ */
+function mergeEventListeners(existing: unknown, incoming: unknown): unknown {
+  if (incoming == null)
+    return existing
+
+  if ((existing == null || existing === incoming) && typeof incoming === 'function')
+    return incoming
+
+  const handlers: EventHandler[] = []
+  collectHandlers(existing, handlers)
+  collectHandlers(incoming, handlers)
+
+  return handlers.length > 1
+    ? handlers
+    : handlers[0]
+}
+
+/**
+ * Copies non-`undefined` consumer `attrs` and classifies each enumerable `extend` key once:
+ * - Pre-slot (`ref`, `class`, `style`, `on*`): staged into `user` before calling the SDK.
+ *   `extend.ref` currently takes precedence over any manual `attrs.ref` (standard Vue `useAttrs()` strips `ref`).
+ * - Post-slot (all other keys): staged into `post` so raw `extend` is never read a second time.
+ */
+function prepareSlotAttrs(
+  rawAttrs: Record<string, unknown> | undefined,
+  extra: SlotExtendAttrs | undefined,
+): PreparedSlotAttrs {
+  let user: Record<string, unknown> | undefined
+  let post: Record<string, unknown> | undefined
+  const ensureUser = () => (user ??= {})
+
+  if (rawAttrs) {
+    // Vue 3.5 `useAttrs()` proxy tracks on `get` rather than `ownKeys`; touching `.class` keeps empty -> non-empty updates reactive.
+    void rawAttrs.class
+    for (const key in rawAttrs) {
+      const value = rawAttrs[key]
+      if (value !== undefined)
+        ensureUser()[key] = value
+    }
+  }
+
+  if (extra) {
+    for (const key in extra) {
+      const value = extra[key]
+      if (value === undefined)
+        continue
+
+      if (key === 'ref') {
+        if (typeof value === 'function')
+          ensureUser().ref = value
+      }
+      else if (key === 'class' || key === 'style') {
+        if (value) {
+          const target = ensureUser()
+          const existing = target[key]
+          target[key] = existing
+            ? [existing, value]
+            : value
+        }
+      }
+      else if (ON_RE.test(key)) {
+        const target = ensureUser()
+        const merged = mergeEventListeners(target[key], value)
+        if (merged !== undefined)
+          target[key] = merged
+      }
+      else {
+        ;(post ??= {})[key] = value
+      }
+    }
+  }
+
+  return { user, post }
+}
+
+/**
+ * Reconciles space-delimited ARIA attributes between consumer `attrs` and SDK output (consumer first).
+ * Keys intentionally omitted by the SDK are left untouched.
+ */
+function reconcileAria(
+  result: Record<string, unknown>,
+  rawAttrs: Record<string, unknown>,
+): void {
+  for (const key of SPACE_DELIMITED_ARIA_KEYS) {
+    const userVal = rawAttrs[key]
+    const slotVal = result[key]
+    if (typeof userVal === 'string' && typeof slotVal === 'string' && userVal !== slotVal) {
+      const merged = mergeSpaceDelimited([userVal, slotVal])
+      if (merged)
+        result[key] = merged
+    }
+  }
+}
+
+/**
+ * Applies staged post-slot extensions on top of SDK output:
+ * string values for space-delimited ARIA keys append deduplicated tokens; all other values override directly.
+ */
+function applySlotExtensions(
+  result: Record<string, unknown>,
+  post: Record<string, unknown>,
+): void {
+  for (const key in post) {
+    const value = post[key]
+    if (SPACE_DELIMITED_ARIA_KEYS.has(key) && typeof value === 'string') {
+      const existing = result[key]
+      const merged = typeof existing === 'string'
+        ? mergeSpaceDelimited([existing, value])
+        : mergeSpaceDelimited([value])
+      if (merged)
+        result[key] = merged
+    }
+    else {
+      result[key] = value
+    }
+  }
+}
+
+/**
+ * `@ui-sdk` slot bridge composable (`@internal`).
  *
- * Uses the same single-getter signature as `usePrimitive(primitive, () => ...)` and
- * `useVariants(variants, () => ...)` so callers never nest multiple per-field getters.
- *
- * Guarantees:
- * 1. Vue 3.5 `useAttrs()` 0-key → N-key reactivity (explicit property read before `for..in` copy).
- * 2. Zero custom `mergeRefs` (delegates internal callback ref merging to `@ui-sdk`'s WeakMap `bothRefs`).
- * 3. Exact post-slot `extend` ordering matching `@ui-sdk/vue` `usePart`.
- * 4. Three-way deduplicated joining of space-delimited ARIA attributes (`rawAttrs` + `@ui-sdk` + `extend`)
- *    without violating `@ui-sdk`'s `yieldToAuthor` on `aria-labelledby`.
+ * Ordering per computation:
+ * 1. Copy consumer `attrs` and stage pre-slot (`ref`/`class`/`style`/`on*`) vs post-slot `extend` keys.
+ * 2. Call `handle.slot(slot, slotProps, user)` once.
+ * 3. Reconcile space-delimited ARIA between `attrs` and SDK output, then apply post-slot extensions.
  *
  * @internal
  */
@@ -58,55 +197,15 @@ export function useSlot<P extends Primitive, S extends SlotName<P>>(
   return computed(() => {
     const resolved = options?.()
     const rawAttrs = resolved?.attrs
-    const refCallback = resolved?.ref
-    const extra = resolved?.extend
+    const { user, post } = prepareSlotAttrs(rawAttrs, resolved?.extend)
 
-    // 1. Copy attrs without `{ ...proxy }` spread; touch `.class` so empty Vue 3.5 `useAttrs()` proxies still track.
-    let user: Record<string, unknown> | undefined
-    if (rawAttrs || refCallback) {
-      user = {}
-      if (rawAttrs) {
-        void rawAttrs.class
-        for (const key in rawAttrs)
-          user[key] = rawAttrs[key]
-      }
-      // Vue strips component `ref` via `isReservedProp`; hand internal callback ref to `@ui-sdk`'s `bothRefs`.
-      if (refCallback)
-        user.ref = refCallback
-    }
-
-    // 2. Delegate core merging to `@ui-sdk` (`takeOwnId`, `yieldToAuthor`, class/style, user-first listeners, `bothRefs`).
     const result = handle.slot(slot, resolved?.slotProps, user)
 
-    // 3. Boundary 1: join space-delimited ARIA attributes present on both `rawAttrs` and `@ui-sdk` output.
-    if (rawAttrs) {
-      for (const key of SPACE_DELIMITED_ARIA_KEYS) {
-        const userVal = rawAttrs[key]
-        const slotVal = result[key]
-        if (typeof userVal === 'string' && typeof slotVal === 'string' && userVal !== slotVal)
-          result[key] = mergeSpaceDelimited([userVal, slotVal])
-      }
-    }
+    if (rawAttrs)
+      reconcileAria(result, rawAttrs)
 
-    // 4. Boundary 2: apply post-slot `extend` (joining space-delimited ARIA attributes instead of clobbering).
-    if (extra) {
-      for (const key in extra) {
-        const value = extra[key]
-        if (value === undefined)
-          continue
-        if (
-          SPACE_DELIMITED_ARIA_KEYS.has(key)
-          && typeof value === 'string'
-          && typeof result[key] === 'string'
-          && result[key] !== value
-        ) {
-          result[key] = mergeSpaceDelimited([result[key] as string, value])
-        }
-        else {
-          result[key] = value
-        }
-      }
-    }
+    if (post)
+      applySlotExtensions(result, post)
 
     return result
   })

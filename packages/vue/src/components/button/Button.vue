@@ -5,6 +5,7 @@ import { reactive, useAttrs, watchEffect } from 'vue'
 import { useVariants } from '../../composables/use-variants'
 import { SpinnerIcon } from '../../icons'
 import { COLORS, SIZES, VARIANTS } from '../../types'
+import { useButtonGroupContext } from '../button-group/button-group.context'
 import { Polymorphic } from '../internal/polymorphic'
 import { buttonVariants } from './button.variants'
 import { useButton } from './use-button'
@@ -15,14 +16,12 @@ defineOptions({
 })
 
 const props = withDefaults(defineProps<ButtonProps>(), {
-  size: 'md',
-  variant: 'primary',
-  color: undefined,
   type: 'button',
+  // Preserve tri-state booleans as `undefined` (prevents Vue Boolean casting from shadowing context / `<fieldset disabled>`)
   disabled: undefined,
   focusableWhenDisabled: undefined,
   loading: false,
-  fullWidth: false,
+  fullWidth: undefined,
   iconOnly: false,
   pendingAnnouncement: 'Loading',
 })
@@ -30,11 +29,15 @@ const props = withDefaults(defineProps<ButtonProps>(), {
 const emit = defineEmits<ButtonEmits>()
 const slots = defineSlots<ButtonSlots>()
 const attrs = useAttrs()
+const group = useButtonGroupContext()
 
 // 1. Pure headless behavior (flat return: top-level ComputedRefs auto-unwrap in <template>)
 const { rootBindings, isDisabled, isLoading, isPending, focus, blur } = useButton({
   type: () => props.type,
-  disabled: () => props.disabled,
+  // Constraint state follows logical OR: disabled ancestor group cannot be bypassed by child
+  disabled: () => (props.disabled || group?.disabled.value
+    ? true
+    : props.disabled),
   focusableWhenDisabled: () => props.focusableWhenDisabled,
   loading: () => props.loading,
   pendingAnnouncement: () => props.pendingAnnouncement,
@@ -49,13 +52,13 @@ const slotState: ButtonSlotState = reactive({
   pending: isPending,
 })
 
-// 2. Level-1 cached BEM variant classes (bound declaratively in <template> via `:class`)
+// 2. Level-1 cached BEM variant classes (visual props follow nearest-override: child > ButtonGroup > default)
 const classes = useVariants(buttonVariants, () => ({
-  size: props.size,
-  variant: props.variant,
-  color: props.color,
-  fullWidth: props.fullWidth || undefined,
-  iconOnly: props.iconOnly || undefined,
+  size: props.size ?? group?.size.value ?? 'md',
+  variant: props.variant ?? group?.variant.value ?? 'primary',
+  color: props.color ?? group?.color.value,
+  fullWidth: props.fullWidth ?? group?.fullWidth.value,
+  iconOnly: props.iconOnly,
 }))
 
 // 3. Dev-only diagnostics (tree-shaken in production builds)

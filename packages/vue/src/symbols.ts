@@ -12,4 +12,4 @@ export interface ConfigContext {
   readonly dir: Readonly<Ref<Direction>>
 }
 
-export const CONFIG_CONTEXT_KEY: InjectionKey<ConfigContext> = Symbol('@veylo-ui/vue:config')
+export const CONFIG_CONTEXT_KEY: InjectionKey<ConfigContext> = Symbol('ConfigContext')

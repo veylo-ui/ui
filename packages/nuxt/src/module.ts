@@ -24,6 +24,7 @@ export interface ModuleOptions {
 
 const VUE_COMPONENTS: readonly string[] = [
   'Button',
+  'ButtonGroup',
 ]
 
 const FLUX_COMPONENTS: readonly string[] = [

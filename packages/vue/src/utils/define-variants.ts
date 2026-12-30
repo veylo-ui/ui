@@ -3,7 +3,7 @@ import type {
   TVLiteConfig,
   TVReturnType,
 } from 'tailwind-variants/lite'
-import type { Color, Size, Variant } from '../types'
+import type { Color, Orientation, Size, Variant } from '../types'
 import { tv } from 'tailwind-variants/lite'
 
 type ClassNameValue = string | readonly ClassNameValue[] | null | undefined | false
@@ -33,6 +33,9 @@ type GovernedVariantAxis<Var, Val>
 type GovernedColorAxis<C, Val>
   = Record<Color, Val> & RejectExtraKeys<C, Color>
 
+type GovernedOrientationAxis<O, Val>
+  = Record<Orientation, Val> & RejectExtraKeys<O, Orientation>
+
 type GovernedVariants<V, S extends SlotsMap>
   = (V extends { size: infer SizeMap }
     ? { size: GovernedSizeAxis<SizeMap, SlotClassEntry<S>> }
@@ -42,6 +45,9 @@ type GovernedVariants<V, S extends SlotsMap>
     : unknown)
   & (V extends { color: infer ColorMap }
     ? { color: GovernedColorAxis<ColorMap, SlotClassEntry<S>> }
+    : unknown)
+  & (V extends { orientation: infer OrientationMap }
+    ? { orientation: GovernedOrientationAxis<OrientationMap, SlotClassEntry<S>> }
     : unknown)
 
 type GovernedDefaultVariants<V extends Record<string, Record<string, unknown>>> = {

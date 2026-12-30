@@ -3,6 +3,10 @@ import type { ButtonClickContext } from '@veylo-ui/vue'
 import { COLORS, SIZES, VARIANTS } from '@veylo-ui/vue'
 import { ref } from 'vue'
 
+defineOptions({
+  name: 'ButtonDocsPage',
+})
+
 const clickCount = ref(0)
 const controlledLoading = ref(false)
 
