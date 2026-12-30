@@ -58,6 +58,9 @@ export const COLORS = [
 ] as const
 export type Color = (typeof COLORS)[number]
 
+export const ORIENTATIONS = ['horizontal', 'vertical'] as const
+export type Orientation = (typeof ORIENTATIONS)[number]
+
 export type Direction = 'ltr' | 'rtl'
 
 /**
