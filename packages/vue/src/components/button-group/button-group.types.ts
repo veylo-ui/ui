@@ -15,8 +15,8 @@ export interface ButtonGroupProps {
   disabled?: boolean
   /** Stretches the group to fill parent inline width and propagates `fullWidth` to direct buttons (child `:full-width="false"` overrides). @default false */
   fullWidth?: boolean
-  /** Renders automatic subtle hairlines between joined buttons. @default true */
-  separator?: boolean
+  /** Shows automatic subtle hairlines between joined buttons. @default true */
+  showSeparator?: boolean
 }
 
 /** Behavioral domain state of ButtonGroup. */

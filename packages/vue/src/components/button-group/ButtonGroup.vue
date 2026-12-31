@@ -20,7 +20,7 @@ const props = withDefaults(defineProps<ButtonGroupProps>(), {
   // Preserve tri-state boolean as `undefined` (prevents Vue Boolean casting from shadowing outer group / `<fieldset disabled>`)
   disabled: undefined,
   fullWidth: false,
-  separator: true,
+  showSeparator: true,
 })
 
 defineSlots<ButtonGroupSlots>()
@@ -57,7 +57,7 @@ const slotState: ButtonGroupSlotState = reactive({
 const classes = useVariants(buttonGroupVariants, () => ({
   orientation: props.orientation,
   fullWidth: props.fullWidth,
-  separator: props.separator,
+  showSeparator: props.showSeparator,
 }))
 
 // 4. Dev-only diagnostics (tree-shaken in production builds)
@@ -75,7 +75,7 @@ if (isDev()) {
   <div
     role="group"
     data-slot="button-group"
-    :data-orientation="props.orientation"
+    :data-orientation="orientation"
     :data-disabled="dataAttr(isDisabled)"
     :class="classes.root"
   >

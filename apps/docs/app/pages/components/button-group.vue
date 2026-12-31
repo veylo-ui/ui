@@ -1,20 +1,11 @@
 <script setup lang="ts">
-import type { ButtonVariant, Color, Size } from '@veylo-ui/vue'
-import { COLORS, SIZES } from '@veylo-ui/vue'
+import type { Color, Size } from '@veylo-ui/vue'
+import { COLORS, SIZES, VARIANTS } from '@veylo-ui/vue'
 import { ref } from 'vue'
 
 defineOptions({
   name: 'ButtonGroupDocsPage',
 })
-
-const variants: readonly ButtonVariant[] = [
-  'primary',
-  'secondary',
-  'tertiary',
-  'soft',
-  'outline',
-  'ghost',
-]
 
 const selectedColor = ref<Color | undefined>(undefined)
 const showSeparator = ref(true)
@@ -75,7 +66,7 @@ function record(label: string) {
 
       <div class="flex flex-wrap items-center gap-4">
         <div
-          v-for="v in variants"
+          v-for="v in VARIANTS"
           :key="v"
           class="flex flex-col gap-1.5"
         >
@@ -83,7 +74,7 @@ function record(label: string) {
           <ButtonGroup
             :variant="v"
             :color="selectedColor"
-            :separator="showSeparator"
+            :show-separator="showSeparator"
             :disabled="groupDisabled || undefined"
           >
             <Button @click="record(`${v} / First`)">

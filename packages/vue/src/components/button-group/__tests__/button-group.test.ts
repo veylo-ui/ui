@@ -129,11 +129,11 @@ function createMockHost() {
 }
 
 describe('buttonGroupVariants', () => {
-  it('outputs clean BEM classes for orientation, fullWidth, and separator', () => {
+  it('outputs clean BEM classes for orientation, fullWidth, and showSeparator', () => {
     expect(buttonGroupVariants()).toBe('button-group button-group--horizontal')
     expect(buttonGroupVariants({ orientation: 'vertical' })).toBe('button-group button-group--vertical')
     expect(buttonGroupVariants({ fullWidth: true })).toBe('button-group button-group--horizontal button-group--full-width')
-    expect(buttonGroupVariants({ separator: false })).toBe('button-group button-group--horizontal button-group--no-separator')
+    expect(buttonGroupVariants({ showSeparator: false })).toBe('button-group button-group--horizontal button-group--no-separator')
   })
 })
 
