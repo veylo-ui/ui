@@ -1,4 +1,5 @@
 import type { ComputedRef } from 'vue'
+import type { SlotExtendAttrs } from '../../composables/use-slot'
 import type { Source } from '../../types'
 import type { ButtonClickContext, ButtonType } from './button.types'
 import { button as buttonPrimitive } from '@ui-sdk/core/button'
@@ -17,6 +18,8 @@ export interface UseButtonOptions {
   pendingAnnouncement?: Source<string>
   /** Optional consumer attrs forwarded directly into `@ui-sdk` `handle.slot` (`takeOwnId` & `yieldToAuthor`). */
   attrs?: Source<Record<string, unknown> | undefined>
+  /** Optional host-level slot attribute extensions (e.g. `data-slot`, fallback `aria-label`, extra listeners) merged safely via `useSlot`. */
+  extend?: Source<SlotExtendAttrs | undefined>
 
   // 2. Pure TS callbacks
   onClick?: (event: MouseEvent, context: ButtonClickContext) => void
@@ -89,14 +92,19 @@ export function useButton(options: UseButtonOptions = {}): UseButtonReturn {
 
   const rootBindings = useSlot(handle, 'root', () => {
     const loading = isLoading.value
+    const hostExtend = toValue(options.extend)
+    const baseExtend: SlotExtendAttrs = {
+      'ref': setEl,
+      'data-loading': dataAttr(loading),
+      'aria-busy': ariaAttr(loading),
+      'aria-disabled': ariaAttr(loading && !isDisabled.value),
+    }
+
     return {
       attrs: toValue(options.attrs),
-      extend: {
-        'ref': setEl,
-        'data-loading': dataAttr(loading),
-        'aria-busy': ariaAttr(loading),
-        'aria-disabled': ariaAttr(loading && !isDisabled.value),
-      },
+      extend: hostExtend
+        ? [baseExtend, hostExtend]
+        : baseExtend,
     }
   })
 

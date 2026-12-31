@@ -499,4 +499,81 @@ describe('button.vue (live reactive mount)', () => {
     expect(el.props['aria-busy']).toBeUndefined()
     expect(el.props['aria-disabled']).toBeUndefined()
   })
+
+  it('merges host-level useButton({ extend }) safely without clobbering internal setEl or consumer listeners', async () => {
+    const { createApp, root } = createMockHost()
+    const { useButton } = await import('../use-button')
+    const hostRef = vi.fn()
+    const userKeydown = vi.fn()
+    const hostKeydown = vi.fn()
+    const customAria = ref<string | undefined>(undefined)
+    let exposedFocus: (() => void) | undefined
+
+    const HostMicroControl = defineComponent({
+      inheritAttrs: false,
+      setup(_props, { attrs }) {
+        const { rootBindings, focus } = useButton({
+          type: () => 'button',
+          attrs: () => attrs,
+          extend: () => ({
+            'ref': hostRef,
+            'data-slot': 'host-close',
+            'aria-label': attrs['aria-label'] || attrs['aria-labelledby']
+              ? undefined
+              : 'Close',
+            'aria-describedby': 'host-hint',
+            'onKeydown': hostKeydown,
+          }),
+        })
+        exposedFocus = focus
+        return () => h('button', rootBindings.value, '×')
+      },
+    })
+
+    createApp(defineComponent({
+      render: () => h(HostMicroControl, {
+        'aria-label': customAria.value,
+        'aria-describedby': 'user-hint',
+        'onKeydown': userKeydown,
+      }),
+    })).mount(root)
+    await nextTick()
+    await nextTick()
+
+    const el = root.children[0] as MockElement
+    expect(el.props['data-slot']).toBe('host-close')
+    expect(el.props['aria-label']).toBe('Close')
+    expect(el.props['aria-describedby']).toBe('user-hint host-hint')
+
+    // Internal setEl and hostRef both received the mounted element
+    expect(hostRef).toHaveBeenCalled()
+    exposedFocus?.()
+    expect(el.focused).toBe(true)
+
+    // Both consumer and host listeners execute in order alongside @ui-sdk's keydown wrapper
+    const mockKeyEvent = {
+      key: 'Escape',
+      defaultPrevented: false,
+      preventDefault() {},
+    }
+    const kd = el.props.onKeydown as Array<(ev: typeof mockKeyEvent) => void> | ((ev: typeof mockKeyEvent) => void)
+    if (Array.isArray(kd)) {
+      for (const fn of kd)
+        fn(mockKeyEvent)
+    }
+    else {
+      kd(mockKeyEvent)
+    }
+    expect(userKeydown).toHaveBeenCalledTimes(1)
+    expect(hostKeydown).toHaveBeenCalledTimes(1)
+
+    // Reactive consumer aria-label overrides fallback cleanly and reverts when cleared
+    customAria.value = 'Dismiss banner'
+    await nextTick()
+    expect(el.props['aria-label']).toBe('Dismiss banner')
+
+    customAria.value = undefined
+    await nextTick()
+    expect(el.props['aria-label']).toBe('Close')
+  })
 })

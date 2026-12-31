@@ -23,6 +23,11 @@ export type SlotExtendAttrs = Record<string, unknown> & {
   ref?: SlotRefCallback
 }
 
+/**
+ * Single extension map or ordered list of extension layers (e.g. `[internalExtend, hostExtend]`).
+ */
+export type SlotExtendInput = SlotExtendAttrs | readonly (SlotExtendAttrs | undefined)[]
+
 export interface UseSlotOptions<
   P extends Primitive,
   S extends SlotName<P>,
@@ -32,17 +37,46 @@ export interface UseSlotOptions<
   /** Slot-specific props forwarded as the 2nd argument to `handle.slot`. */
   slotProps?: PropsOf<P, S>
   /**
-   * Slot-level attribute extensions.
-   * Undefined values are skipped.
-   * Scalar attributes preserve falsy values.
-   * Refs, classes, styles, and listeners follow their own merge rules.
+   * Slot-level attribute extension(s) — accepts a single map or an ordered array of layers.
+   * Undefined entries and values are skipped.
+   * Scalar attributes preserve falsy values and later layers override earlier ones.
+   * Refs (safely chained with stable cached callbacks), classes, styles, listeners, and
+   * space-delimited ARIA attributes merge cleanly across layers in order.
    */
-  extend?: SlotExtendAttrs
+  extend?: SlotExtendInput
 }
 
 interface PreparedSlotAttrs {
   user: Record<string, unknown> | undefined
   post: Record<string, unknown> | undefined
+}
+
+const mergedRefCache = new WeakMap<SlotRefCallback, WeakMap<SlotRefCallback, SlotRefCallback>>()
+
+/**
+ * Chains two `SlotRefCallback` functions with identity stability across re-renders
+ * so multi-layer `extend.ref` composition never causes Vue ref teardown/rebind churn.
+ */
+function mergeSlotRefs(prev: SlotRefCallback, next: SlotRefCallback): SlotRefCallback {
+  if (prev === next)
+    return prev
+
+  let inner = mergedRefCache.get(prev)
+  if (!inner) {
+    inner = new WeakMap()
+    mergedRefCache.set(prev, inner)
+  }
+
+  let merged = inner.get(next)
+  if (!merged) {
+    merged = (el) => {
+      prev(el)
+      next(el)
+    }
+    inner.set(next, merged)
+  }
+
+  return merged
 }
 
 function collectHandlers(value: unknown, out: EventHandler[]): void {
@@ -79,18 +113,22 @@ function mergeEventListeners(existing: unknown, incoming: unknown): unknown {
 }
 
 /**
- * Copies non-`undefined` consumer `attrs` and classifies each enumerable `extend` key once:
+ * Copies non-`undefined` consumer `attrs` and classifies each enumerable `extend` key once per layer:
  * - Pre-slot (`ref`, `class`, `style`, `on*`): staged into `user` before calling the SDK.
- *   `extend.ref` currently takes precedence over any manual `attrs.ref` (standard Vue `useAttrs()` strips `ref`).
- * - Post-slot (all other keys): staged into `post` so raw `extend` is never read a second time.
+ *   The first `extend.ref` takes precedence over any manual `attrs.ref` (standard Vue `useAttrs()` strips `ref`),
+ *   and subsequent `extend` layers chain safely via cached `mergeSlotRefs`.
+ * - Post-slot (all other keys): staged into `post` so raw `extend` is never read a second time;
+ *   space-delimited ARIA tokens across multiple `extend` layers merge without clobbering earlier layers.
  */
 function prepareSlotAttrs(
   rawAttrs: Record<string, unknown> | undefined,
-  extra: SlotExtendAttrs | undefined,
+  extra: SlotExtendInput | undefined,
 ): PreparedSlotAttrs {
   let user: Record<string, unknown> | undefined
   let post: Record<string, unknown> | undefined
+  let extendRef: SlotRefCallback | undefined
   const ensureUser = () => (user ??= {})
+  const ensurePost = () => (post ??= {})
 
   if (rawAttrs) {
     // Vue 3.5 `useAttrs()` proxy tracks on `get` rather than `ownKeys`; touching `.class` keeps empty -> non-empty updates reactive.
@@ -102,15 +140,23 @@ function prepareSlotAttrs(
     }
   }
 
-  if (extra) {
-    for (const key in extra) {
-      const value = extra[key]
+  const applyLayer = (layer: SlotExtendAttrs | undefined) => {
+    if (!layer)
+      return
+
+    for (const key in layer) {
+      const value = layer[key]
       if (value === undefined)
         continue
 
       if (key === 'ref') {
-        if (typeof value === 'function')
-          ensureUser().ref = value
+        if (typeof value === 'function') {
+          const cb = value as SlotRefCallback
+          extendRef = extendRef
+            ? mergeSlotRefs(extendRef, cb)
+            : cb
+          ensureUser().ref = extendRef
+        }
       }
       else if (key === 'class' || key === 'style') {
         if (value) {
@@ -127,10 +173,26 @@ function prepareSlotAttrs(
         if (merged !== undefined)
           target[key] = merged
       }
+      else if (SPACE_DELIMITED_ARIA_KEYS.has(key) && typeof value === 'string') {
+        const existing = post?.[key]
+        const merged = typeof existing === 'string'
+          ? mergeSpaceDelimited([existing, value])
+          : mergeSpaceDelimited([value])
+        if (merged)
+          ensurePost()[key] = merged
+      }
       else {
-        ;(post ??= {})[key] = value
+        ensurePost()[key] = value
       }
     }
+  }
+
+  if (Array.isArray(extra)) {
+    for (let i = 0; i < extra.length; i++)
+      applyLayer(extra[i])
+  }
+  else {
+    applyLayer(extra as SlotExtendAttrs | undefined)
   }
 
   return { user, post }

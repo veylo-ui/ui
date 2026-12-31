@@ -453,6 +453,72 @@ describe('useSlot — unit acceptance (U01–U09)', () => {
     void bindings.value
     expect(slot.mock.calls[0]![2]?.ref).toBe(extendRef)
   })
+
+  it('u10: merges ordered extend arrays cleanly across layers (stable ref chaining, class/style/listeners, space-ARIA, and scalar precedence)', () => {
+    const { handle, slot } = createMockHandle((_name, _props, user) => ({
+      ...user,
+      'data-slot': 'button',
+      'aria-describedby': 'sdk-desc',
+    }))
+    const baseRef = vi.fn()
+    const hostRef = vi.fn()
+    const userClick = vi.fn()
+    const baseClick = vi.fn()
+    const hostClick = vi.fn()
+    const tick = ref(0)
+
+    const bindings = useSlot(handle, 'root', () => ({
+      attrs: {
+        'class': 'user-cls',
+        'aria-describedby': 'user-desc',
+        'onClick': userClick,
+      },
+      extend: [
+        {
+          'ref': baseRef,
+          'class': 'base-cls',
+          'data-layer': 'base',
+          'data-tick': String(tick.value),
+          'aria-describedby': 'base-desc',
+          'onClick': baseClick,
+        },
+        undefined,
+        {
+          'ref': hostRef,
+          'class': 'host-cls',
+          'data-slot': 'alert-close',
+          'data-layer': 'host',
+          'data-keep': undefined,
+          'aria-describedby': 'host-desc',
+          'onClick': hostClick,
+        },
+      ],
+    }))
+
+    const first = bindings.value
+    const firstRef = slot.mock.calls[0]![2]?.ref as (el: unknown) => void
+    expect(typeof firstRef).toBe('function')
+    expect(first['data-slot']).toBe('alert-close')
+    expect(first['data-layer']).toBe('host')
+    expect(first['aria-describedby']).toBe('user-desc sdk-desc base-desc host-desc')
+    expect(slot.mock.calls[0]![2]?.onClick).toEqual([userClick, baseClick, hostClick])
+    expect(slot.mock.calls[0]![2]?.class).toEqual([
+      ['user-cls', 'base-cls'],
+      'host-cls',
+    ])
+
+    // Chained ref invokes both baseRef and hostRef in order
+    const dummyEl = { tag: 'button' }
+    firstRef(dummyEl)
+    expect(baseRef).toHaveBeenCalledWith(dummyEl)
+    expect(hostRef).toHaveBeenCalledWith(dummyEl)
+
+    // Unrelated reactive update preserves the exact cached merged ref callback identity
+    tick.value = 1
+    void bindings.value
+    const secondRef = slot.mock.calls[1]![2]?.ref
+    expect(secondRef).toBe(firstRef)
+  })
 })
 
 describe('useSlot — integration acceptance (I01–I04)', () => {
