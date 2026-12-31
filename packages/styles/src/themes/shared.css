@@ -48,6 +48,10 @@
     --separator-secondary: color-mix(in oklab, var(--surface) 85%, var(--surface-foreground) 15%);
     --separator-tertiary: color-mix(in oklab, var(--surface) 81%, var(--surface-foreground) 19%);
 
+    /* Shadow Aliases (matches Tailwind `@theme inline` utility names without self-cycle) */
+    --shadow-surface: var(--surface-shadow);
+    --shadow-overlay: var(--overlay-shadow);
+
     /* Geometry Scale (HeroUI v3 exact multipliers of --radius: 0.5rem) */
     --radius-xs: calc(var(--radius) * 0.25);
     --radius-sm: calc(var(--radius) * 0.5);
