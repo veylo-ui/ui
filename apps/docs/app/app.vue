@@ -29,6 +29,9 @@ function toggleDir() {
           <NuxtLink to="/" class="text-sm font-semibold tracking-tight">
             Veylo UI · Phase 0 Harness
           </NuxtLink>
+          <NuxtLink to="/components/alert" class="text-xs font-medium text-muted hover:text-foreground">
+            Alert
+          </NuxtLink>
           <NuxtLink to="/components/button" class="text-xs font-medium text-muted hover:text-foreground">
             Button
           </NuxtLink>

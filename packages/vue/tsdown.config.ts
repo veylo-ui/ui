@@ -5,6 +5,7 @@ import Vue from 'unplugin-vue/rolldown'
 export default defineConfig({
   entry: [
     'src/index.ts',
+    'src/components/alert/index.ts',
     'src/components/button/index.ts',
     'src/components/button-group/index.ts',
     'src/composables/index.ts',

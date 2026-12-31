@@ -15,6 +15,10 @@
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
+    "./alert": {
+      "types": "./dist/components/alert/index.d.mts",
+      "import": "./dist/components/alert/index.mjs"
+    },
     "./composables": {
       "types": "./dist/composables/index.d.mts",
       "import": "./dist/composables/index.mjs"

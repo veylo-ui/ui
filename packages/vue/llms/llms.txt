@@ -26,5 +26,6 @@
 
 | Component | When to Use | Card Path |
 | :--- | :--- | :--- |
+| `Alert` / `AlertRoot` | Dual-track status banners (`primary`/`soft`/`outline`), auto icons, `slotClasses`, headless `AlertClose` | `./llms/components/alert.md` |
 | `Button` | Primary/secondary actions, opt-in async `wait()` loading, and `#render` links | `./llms/components/button.md` |
 | `ButtonGroup` | Joined button clusters with shared context, auto hairlines, vertical & nested grouping | `./llms/components/button-group.md` |

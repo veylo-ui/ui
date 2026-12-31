@@ -118,9 +118,9 @@ flowchart TD
    - **便捷一体版占用主名**（如 `Modal`、`Select`、`Card`）：面向 80% 开箱即用场景，暴露聚焦的快捷属性与高频具名插槽（具名插槽 100% 优先于对应快捷属性）；
    - **复合组装根统一加 `Root` 后缀**（如 `ModalRoot`、`SelectRoot`、`CardRoot`，搭配 `ModalTrigger`、`ModalContent`、`ModalHeader`、`ModalBody`、`ModalFooter`）：面向 20% 深度结构定制场景，拥有 100% 纯净独立的根部契约类型，绝不混入无效快捷 Props；
    - **同包双入口导出**：`@veylo-ui/vue` 总入口同时导出两轨组件（与 Nuxt 自动导入 100% 无冲突），同时提供组件族与功能子路径（如 `@veylo-ui/vue/modal`、`@veylo-ui/vue/composables`、`@veylo-ui/vue/types`）支持极致精细静态按需导入。
-2. **零双份维护铁律**：
-   - 复合子组件是全库唯一底层视觉与结构实现；
-   - 便捷一体版**必须**是对复合子组件的极薄标准装配体，顶层状态与交互逻辑通过内部共享领域模型（如 `useModalModel` / `useSelectModel`）100% 复用，严禁复制第二套逻辑，也彻底避免便捷版里嵌套套娃式的双向绑定与事件层层透传。
+2. **平级双根、互不嵌套与零双份维护铁律**：
+   - **平级双根（严禁 `<Xxx>` 内部嵌套 `<XxxRoot>`）**：便捷主名（如 `Alert`、`Modal`、`Select`）与复合根（如 `AlertRoot`、`ModalRoot`、`SelectRoot`）**必须**是平级兄弟根组件——严禁在 `<Xxx>` 模板里直接包一层 `<XxxRoot>` 造成 DevTools 套娃及双向绑定/事件/`defineExpose` 层层中转；
+   - **共享领域逻辑 + 100% 复用子部件**：双根共享同一份底层变体配方、Context 下发与内部领域模型（如 `useModalModel` / `useSelectModel`），直接各自渲染根元素，便捷版在自身根内直接装配全部复合子部件（如 `AlertIndicator` / `AlertTitle` / `AlertDescription` / `AlertAction` / `AlertClose`），且多槽 `slotClasses` 仅暴露在便捷版上并作为原生 `:class` 透传给子部件，实现零双份 CSS、零双份逻辑与零嵌套套娃。
 
 ### 3.3 Props、Context 与 Events 黄金切分法则
 
@@ -138,11 +138,11 @@ flowchart TD
 | :--- | :--- | :--- |
 | **布尔状态与显隐 Props** | 行为态：`disabled`、`readonly`、`loading`、`required`、`open`、`invalid`；能力开关：`*-able`（`closable`、`clearable`、`searchable`）；纯视觉显隐开关：肯定式 **`show*`**（`showSeparator`、`showIndicator`、`showArrow`、`showValue`、`showControls`） | **禁止**在公开 Props 与公开 `XxxSlotState` 中使用 `is*` 前缀（仅私有 `use*.ts` 派生布尔 `ComputedRef` 使用 `is*`）；**禁止**使用否定式布尔 Props（如 `hideIndicator`、`noSeparator`）或省略 `show*` 前缀的裸视觉名词（如 `separator`）导致同库记忆分裂 |
 | **双向绑定与非受控初值** | 主值 `v-model` ↔ `defaultValue`；辅助状态 `v-model:*` ↔ `default*`（如 `v-model:open` ↔ `defaultOpen`） | **禁止**同一状态在受控与非受控下出现不对称命名 |
-| **尺寸档位** | 严格收敛为 **`sm` / `md` / `lg`**（必要时可扩展整体紧凑态 `compact`） | **禁止**肆意膨胀过多内置尺寸档位；精细尺寸调整交由组件局部 CSS 变量 |
+| **尺寸档位与适用边界** | 严格收敛为 **`sm` / `md` / `lg`**（必要时可扩展整体紧凑态 `compact`）。**适用判据**：① 行内交互/表单控件（需同轴锁步对齐高度：`Button`、`ButtonGroup`、`Input`、`Select`、`Checkbox`、`Radio`、`Switch`、`Tabs`、`Pagination`）与行内微装饰（`Badge`、`Tag`、`Avatar`、`Spinner`、`Kbd`）**应当提供 `size`**；② 流式块级反馈与内容容器（高度由内容自然撑开、存在 14px 正文可读性下限、避免与内部 `#action` 按钮产生伪上下文继承预期：`Alert`、`Toast`、`Card`、`Accordion`、`EmptyState`）**默认不提供 `size`**（单行紧凑靠省略标题自然实现，局部留白走公开 CSS 变量或外部工具类）；③ 视口宽度约束型浮层（`Modal`、`Dialog`、`Drawer`）按容器宽度策略独立设计，不与行高 `size` 混同 | **禁止**肆意膨胀过多内置尺寸档位；**禁止**为流式块级反馈容器强凑无人使用的 `lg` 死变体；精细间距调整交由组件局部 CSS 变量 |
 | **外观变体（受控词表全集）** | `primary` / `secondary` / `tertiary`（视觉层级三件套）+ `soft` / `outline` / `ghost`（表面材质扩展） | **禁止**跨组件同义异名（如 `type="primary"`）；新增全局变体词（如 `fade`/`shadow`）前必须先更新架构规范与公共 `VARIANTS` |
 | **语义色与 `default` 定界** | `default`（中性基础色，对应 `--default`，**不是**未传 `color` 时的默认占位符）/ `accent`（品牌主强调色）/ `success` / `warning` / `danger` | **禁止**设 `--info` 色彩令牌（但反馈 API 如 `toast.info()` 可保留，视觉映射至 `--default`）；**禁止**在组件中强设默认 `color` Prop（未传时保持 `undefined`，由 `.{component}--{variant}` 自身决定默认色彩） |
 | **方向轴** | 严格收敛为 **`horizontal` / `vertical`**（规范枚举 `ORIENTATIONS` / `Orientation`，已纳入 `defineVariants` 编译期治理） | **禁止**混用 `row`/`column` 或 `x`/`y` |
-| **逻辑方位插槽** | 凡沿行内书写轴分布的前后置内容插槽，全库统一命名为 **`#start` / `#end`**（与 CSS 逻辑属性 `inline-start` / `inline-end` 及 `dir="rtl"` 天然对齐） | **禁止**使用物理方向 `#left` / `#right`，或跨组件混用 `#prefix`/`#suffix` 与 `#leading`/`#trailing` |
+| **逻辑方位与语义插槽** | ① 无独立语义子部件的行内前后置装饰槽（如 `Button`、`Input`）：统一 **`#start` / `#end`**（对齐 `inline-start` / `inline-end` 与 RTL）；② 双轨便捷版对应复合子部件的语义槽（如 `Alert`、`Modal`）：**1:1 对齐子部件语义名与 `slotClasses` 键名**（`#indicator` / `#title` / `#action` / `#close`），主正文槽统一收口至 **`#default`**（直接覆写对应正文快捷 Prop，避免与 `#description`/`#body` 重复） | **禁止**使用物理方向 `#left` / `#right` 或混用 `#prefix`/`#suffix`/`#leading`/`#trailing`；**禁止**在双轨便捷版用泛方位名（如 `#end`）割裂已有语义子部件（如 `AlertAction`）与 `slotClasses.action` 的一一映射 |
 | **多槽自定义样式类** | 多槽便捷组件统一通过强类型 **`slotClasses`**（模板中写作 `:slot-classes="{ root: '...', body: '...', footer: '...' }"`）按槽位追加外部类；单槽组件（如 `Button`）**不暴露** `slotClasses`，直接走原生 `class` | **禁止**使用异库命名（`ui`、`classNames`、`classes`、`pt`、`slotClass`）；**禁止**以自定义指令（如 `v-slot-class`）命令式操作内部槽位 DOM（会破坏 Nuxt SSR 水合、被 Vue `patchClass` 覆盖且丢失逐组件 Volar 槽位补全） |
 
 #### 外观变体分层实施纪律与 Variant/Color 解耦约定
@@ -247,7 +247,9 @@ flowchart TD
 | **`*.types.ts`** | **纯对外公开契约**：按需导出实际存在的公开契约（`XxxProps`、`XxxEmits`、`XxxSlots`、`XxxExpose`；无自定义事件或无命令式句柄的纯容器组件直接省略，严禁定义 `Record<string, never>` 空壳类型），`#render` 统一复用公共泛型 `RenderSlotScope<State, Props>`；清晰区分领域状态（`XxxState`）与公开插槽载荷（`XxxSlotState`） | 禁止混入 `@internal` Context 类型（Context 接口归属 `*.context.ts`）；禁止混入运行时逻辑或反向依赖 `*.variants.ts` / `tailwind-variants` |
 | **`*.variants.ts`** | 使用零运行时治理包装器 **`defineVariants`** 编写视觉维度 Props 到样式系统规范语义 BEM 类名的纯净映射配方 | 禁止出现具体视觉原子类或裸调用未治理 `tv` 绕过词表校验 |
 | **`use*.ts`（内部私有）** | **纯无头行为层**：领域状态机、受控代理、Codec 编解码、`@ui-sdk` 原语接入（经 `@internal useSlot` 接收可选 `attrs`、`slotProps` 与 `extend`（含 `extend.ref` 稳定函数回调））与 `dataAttr`/`ariaAttr` 状态输出（**与样式变体及 Veylo Context 彻底解耦**，便于 `DialogClose` 等同源微控件安全复用） | **禁止**对外公共导出；**禁止**耦合 `*.variants.ts`、接收视觉 Props（`size`/`variant`/`color`）或拼接 BEM 样式类；**禁止**调用 Veylo `createContext` 的 `provide` 或 `inject`（全部依赖通过 `Options` 显式传入）；**禁止**组装模板 `slotState` 或预组装 `expose` 对象；**禁止**直接接收整包 `(props, emit)`；**禁止**偷调 `useSlots()` 或魔法字符串 `useTemplateRef` |
-| **`*.vue`（极薄视图层）** | 泛型 `defineProps`、`defineEmits`、`defineSlots`、`useTemplateRef`、**唯一掌管 Veylo Context 的 `provide` 与 `useXxxContext` 消费及优先级裁决**、透传原生 `useAttrs()` 与纯行为参数给 `useXxx`、组合 `useVariants`（一级样式缓存并在模板 `:class` 声明式绑定）+ `@internal Polymorphic`（`:bindings` 零重复 `#render`）、显式 `reactive({ ... })` 映射 `XxxSlotState`、Dev 视觉枚举诊断与显式组装 `defineExpose` | 禁止堆积复杂状态机与数据编解码逻辑；禁止泛化暴露自定义 `el`（单根组件统一走 Vue 原生 `$el`）；`<template>` 省略冗余 `props.` 前缀（除非与局部绑定重名） |
+| **`*.constants.ts`（按需）** | 集中承载组件级有限枚举白名单（如公开导出的 `ALERT_VARIANTS`，供业务/校验/演练场复用）与 `@internal` 静态 O(1) 映射表（如 `ALERT_ROLES`、`ALERT_INDICATOR_ICONS`，在模板中直接查表并带默认值兜底，省去无谓的 `computed` 包装） | 禁止把非 Context 常量或映射函数塞进 `*.context.ts`；禁止将内部角色/图标映射表无故公开导出膨胀 SemVer API 面 |
+| **`*.context.ts`（按需）** | 严格单一职责：仅定义内部 `XxxContext` 只读 Ref 字典接口与 `createContext` 产物 | 禁止混入无关工具函数、枚举数组或默认图标表 |
+| **`*.vue`（极薄视图层）** | 泛型 `defineProps`、`defineEmits`、`defineSlots`、`useTemplateRef`、**唯一掌管 Veylo Context 的 `provide` 与 `useXxxContext` 消费及优先级裁决**、透传原生 `useAttrs()` 与纯行为参数给 `useXxx`、组合 `useVariants`（一级样式缓存并在模板 `:class` 声明式绑定）+ `@internal Polymorphic`（`:bindings` 零重复 `#render`）、显式 `reactive({ ... })` 映射 `XxxSlotState`、Dev 视觉枚举诊断与显式组装 `defineExpose` | 禁止堆积复杂状态机与数据编解码逻辑；禁止泛化暴露自定义 `el`（单根组件统一走 Vue 原生 `$el`）；`<template>` 省略冗余 `props.` 前缀（除非与局部绑定重名）；便捷版向带默认回退或判定 `slots.default` 的子部件透传可选插槽时，统一使用单实例条件插槽 `<template v-if="slots.xxx" #default>`（防双分支卸载重挂丢焦点，亦防 `<slot v-if>` 让子组件 `slots.default` 误判 truthy） |
 
 ### 6.2 内部逻辑 Composable 标准传参与返回契约（参考范本）
 
@@ -300,18 +302,22 @@ export interface UseExampleOptions {
    - ④ `XxxState`（领域态）→ `XxxSlotState`（插槽态）→ `XxxSlots`（`#render` 用 `RenderSlotScope<XxxSlotState>`）
    - ⑤ `XxxExpose`
    - **类型别名铁律**：当 `XxxExpose` 或 `XxxSlotState` 无新增字段时，**必须**使用 `export type` 别名（如 `export type ButtonExpose = FocusableExpose`、`export type ButtonSlotState = ButtonState`），**禁止**书写空体单继承 `export interface X extends Y {}`（避免触发 `@typescript-eslint/no-empty-object-type` 并诚实表达无新增成员；未来新增字段时升级为 `interface extends` 零破坏）。
-2. **`index.ts`（3 段导出顺序）**：`export type { ... }`（按字母序）→ `export { xxxVariants }` → `export { default as Xxx }`（**严禁**导出内部 `useXxx`）。
+2. **`index.ts`（4 段导出顺序）**：`export type { ... }`（按字母序）→ `export { XXX_VARIANTS }`（仅公开收窄枚举白名单，按需）→ `export { xxxVariants }` → `export { default as Xxx }`（**严禁**导出内部 `useXxx` 与 `@internal` 映射表）。
 3. **`use*.ts`（声明 + 函数体 6 步流水线）**：
    - 顶层声明顺序：`UseXxxOptions`（注释分 1/2/3 区）→ `UseXxxReturn`（扁平签名：`*Bindings` → `is*`/状态 `ComputedRef` → 动作函数）→ `export function useXxx(...)`；
    - 函数体固定 6 步：① 私有 `useElementRef` 与本地状态 `ref` → ② `usePrimitive(primitive, () => ({ ... }))`（getter 内全量 `toValue` 纯值）→ ③ 派生状态 `computed`（布尔值带 `is*` 前缀）→ ④ `useSlot(handle, slot, () => ({ attrs: toValue(options.attrs), extend: { ref: setEl, ... } }))`（getter 内全量纯值，`extend` 用 `dataAttr`/`ariaAttr`）→ ⑤ 命令式动作函数 → ⑥ 扁平 `return`。
-4. **`*.vue`（双范式固定顺序：4 文件交互组件 vs 3 文件纯容器组件）**：
+4. **`*.vue`（三范式固定顺序：4 文件交互组件 vs 3 文件纯容器组件 vs 双轨复合组件族）**：
    - **4 文件交互/多态组件**（如 `Button.vue`）：
      - `<script setup>`：① `defineOptions({ name, inheritAttrs: false })` → ② 宏声明固定顺序：`withDefaults(defineProps<XxxProps>(), ...)`（仅需保留默认值的字段 + 防 Vue 布尔强转的三态布尔 `undefined`，非布尔可选字段不冗余写 `undefined`）→ `defineEmits<XxxEmits>()` → `defineSlots<XxxSlots>()` → `useAttrs()` → 可选 `useXxxContext()` → ③ 调用 `useXxx({ ... })`（全部响应式入参工整写 `() => ...`，含 `attrs: () => attrs`）并一步扁平解构 → ④ 显式 `const slotState: XxxSlotState = reactive({ ... })` → ⑤ `const classes = useVariants(xxxVariants, () => ({ ... }))`（布尔变体直接传 `boolean`，无需冗余 `|| undefined`）→ ⑥ `if (isDev()) { watchEffect(() => { ... }) }` → ⑦ 显式 `defineExpose<XxxExpose>({ ... })`。
-     - `<template>`：`<Polymorphic>` 属性顺序固定为 `tag` → `:class` → `:bindings` → `:state` → `:render`；内部结构槽位统一携带 `class="{c}__{slot}"` 与 `data-slot="{c}-{slot}"`（与 CSS 第 3 段一一对应）并透传 `:state="slotState"`。
+     - `<template>`：省略冗余 `props.` 前缀；`<Polymorphic>` 属性顺序固定为 `tag` → `:class` → `:bindings` → `:state` → `:render`；内部结构槽位统一携带 `class="{c}__{slot}"` 与 `data-slot="{c}-{slot}"`（与 CSS 第 3 段一一对应）并透传 `:state="slotState"`。
    - **3 文件纯容器/上下文组件**（如 `ButtonGroup.vue`，不拆分 `use*.ts`、不提供 `#render`）：
      - `<script setup>`：① `defineOptions({ name })`（保持 Vue 默认 `inheritAttrs: true` 透传）→ ② `withDefaults(defineProps<XxxProps>(), ...)` + `defineSlots<XxxSlots>()` → ③ Context 消费与级联下发（`useXxxContext()` + 3 类传播规则计算 + `provideXxxContext(...)`，直透 Prop 用 `toRef(props, 'key')` 零多余 `computed`）→ ④ 显式 `const slotState: XxxSlotState = reactive({ ... })` → ⑤ `useVariants(xxxVariants, () => ({ ... }))` → ⑥ `if (isDev()) { watchEffect(() => { ... }) }`。
-     - `<template>`：直接渲染语义原生单根标签（如 `<div role="group" data-slot="button-group" ... :class="classes.root"><slot :state="slotState" /></div>`），由 Vue 原生完成 `fallthroughAttrs` 合并与静态提升。
-5. **真实挂载响应式单测与 Nuxt 演练场命名基线**：凡使用 `useSlot` / `attrs` / `defineExpose` / `#render` 或 Context 级联的组件单测，除 SSR `renderToString` 快照外，**必须**包含基于 Vue 3 `createRenderer` 的真实挂载响应式测试，验证 `0 → N → M → 0` 动态透传属性更新、`<Component ref>` 指向 `Expose` 且保留 Vue 原生 `$el`、以及受控/Context 状态往返切换零污染；`apps/docs/app/pages/components/<name>.vue` 演练场页面**必须**显式声明 `defineOptions({ name: '<Name>DocsPage' })`，防止组件未重编/未注册时 Vue 同名隐式组件名触发 SSR 自递归栈溢出。
+     - `<template>`：省略冗余 `props.` 前缀，直接渲染语义原生单根标签（如 `<div role="group" data-slot="button-group" ... :class="classes.root"><slot :state="slotState" /></div>`），由 Vue 原生完成 `fallthroughAttrs` 合并与静态提升。
+   - **双轨复合组件族**（如 `Alert` / `AlertRoot`，以及未来的 `Card` / `CardRoot`、`Modal` / `ModalRoot`、`Accordion` / `AccordionRoot`）：
+     - **标准文件骨架**：`*.types.ts`（`XxxSlot` / `XxxSlotClasses`、`XxxRootProps`、`XxxProps extends XxxRootProps`）+ `*.constants.ts`（公开收窄枚举白名单如 `ALERT_VARIANTS` + `@internal` 静态 O(1) 映射表，不塞入 `*.context.ts`）+ `*.variants.ts`（多槽 `slots: { root, ... }`）+ `*.context.ts`（纯 `XxxContext` 只读 Ref 字典 + 严格模式 `createContext('XxxRoot', true)`）+ 平级双根 `XxxRoot.vue` & `Xxx.vue` + 纯复合子部件 `Xxx*.vue` + 同源无壳微控件（如 `AlertClose.vue`，直连 `useButton` 防 `ButtonGroupContext` 串台）。
+     - **平级双根与装配纪律**：`Xxx.vue` 与 `XxxRoot.vue` 均直接渲染单根元素（`data-slot="{c}"`）、共享 `useVariants` + `provideXxxContext` + `validateEnum`，**严禁**在 `Xxx.vue` 内嵌套 `<XxxRoot>`；`Xxx.vue` 直接装配全部复合子部件并将 `slotClasses[slot]` 作为原生 `:class` 透传（根元素 `:class="[classes.root, slotClasses?.root]"` 确保外层 `class` 尾置优先），可选插槽透传统一采用单实例条件插槽 `<template v-if="slots.xxx" #default>`；纯复合子部件仅消费 `useXxxContext()` 并保持默认 `inheritAttrs: true`。
+     - **全链路注册闭环**：必须同步补齐 `packages/vue/package.json` 子路径、`packages/vue/tsdown.config.ts` 入口、`packages/vue/src/components/index.ts`、`packages/nuxt/src/module.ts` 全量子部件自动导入、`packages/vue/llms/components/<name>.md` 与 `llms.txt`。
+5. **真实挂载响应式单测、双轨等价断言与 Nuxt 演练场命名基线**：凡使用 `useSlot` / `attrs` / `defineExpose` / `#render` 或 Context 级联的组件单测，除 SSR `renderToString` 快照外，**必须**包含基于 Vue 3 `createRenderer` 的真实挂载响应式测试，验证 `0 → N → M → 0` 动态透传属性更新、`<Component ref>` 指向 `Expose` 且保留 Vue 原生 `$el`、以及受控/Context 状态往返切换零污染；双轨复合组件还**必须**验证：① 孤立子部件抛出 `[Veylo UI]` 严格 Context 错误；② 便捷版 `slotClasses` 与复合版 `class` 在 string/array/object/nested/falsy 五形态下输出字节等价；③ 附属微控件隔离外部 `ButtonGroupContext`；`apps/docs/app/pages/components/<name>.vue` 演练场页面**必须**显式声明 `defineOptions({ name: '<Name>DocsPage' })`，防止组件未重编/未注册时 Vue 同名隐式组件名触发 SSR 自递归栈溢出。
 
 ### 6.3 对外公开 `use*` 命名空间“三清边界”
 
@@ -332,7 +338,7 @@ export interface UseExampleOptions {
     - 支持编译期 `strict` 重载（默认 `strict = true` 返回非空 `T`，脱离根自动通过 `getCurrentInstance()?.type.name` 识别调用组件名并抛出 `[Veylo UI] <Child> must be used inside <Root>.`；`strict = false` 返回 `T | undefined`），并同时提供 `useXxxContext(fallback)` 泛型重载兼顾双模式消费者（如 `Toolbar`）；
     - 内部 `Symbol` 描述采用去品牌纯领域语义 `Symbol(`${providerName}Context`)`；
     - **同类嵌套级联三分类**（支持嵌套的容器如 `ButtonGroup`）：在容器 SFC 中消费可选父级 `const parent = useXxxContext()`，并显式区分三类下发字段——① **就近覆盖**（`props.xxx ?? parent?.xxx.value`，如 `size`/`variant`/`color`）；② **逻辑或约束**（`props.disabled || parent?.disabled.value ? true : props.disabled`，子不可绕过父禁用且保留未传 `undefined`）；③ **局部作用域不继承**（`toRef(props, 'xxx')`，如 `orientation`/`fullWidth`，避免多余 `computed` 包装）。
-- **`computed` 两级惰性样式运行时（零 `tailwind-merge` 负担，全库统一 `root` 键名）**：一级根组件 `computed`（经内部 `useVariants` 封装）仅依赖视觉维度 Props（高频输入/高亮/滚动零重算），并将 `tailwind-variants` 的 `base` 约定统一归一化为全库标准 **`root`** 键名（与 `bindings.root`、`data-slot="root"`、`*Root` 及多槽 `slotClasses.root` 100% 一致）；因 TS 映射层只输出纯 BEM 语义类名，组件库运行时**彻底砍掉 `tailwind-merge` 强依赖**，子 Slot 直接借助 Vue 原生类绑定机制与业务方外部 `class` / 多槽 `slotClasses` 零开销合并（`useVariants` 的 `slotClasses` 合流签名随首个多槽试金石组件落地同步定稿并验证）。
+- **`computed` 两级惰性样式运行时（零 `tailwind-merge` 负担，全库统一 `root` 键名与 `data-slot` 协议）**：一级根组件 `computed`（经内部 `useVariants` 封装）仅依赖视觉维度 Props（高频输入/高亮/滚动零重算），并将 `tailwind-variants` 的 `base` 约定统一归一化为全库标准 **`root`** 键名（与 `rootBindings`、`*Root` 及多槽 `slotClasses.root` 100% 一致；DOM `data-slot` 严格对齐 `@ui-sdk` 原生规则：根元素统一 `data-slot="{component}"`，子槽统一 `data-slot="{component}-{slot}"`）；因 TS 映射层只输出纯 BEM 语义类名，组件库运行时**彻底砍掉 `tailwind-merge` 强依赖**，多槽便捷版直接将 `slotClasses[slot]` 作为原生 `:class` 透传给子部件，由 Vue 原生类绑定与外部 `class` 零开销合并。
 
 ---
 
@@ -375,7 +381,7 @@ export interface UseExampleOptions {
 2. **[扁平接入与同源复用校验]** 高频核心组件是否优先评估 `usePrimitive`/`usePart` 减少多层套娃？关闭/清空等附属微控件是否走同源兄弟无壳原语直连，未硬塞重型 `<Button>`？
 3. **[单一状态真相源校验]** 包装层接管受控/非受控状态时，是否强制向下游传纯受控值（无双状态机 `watch` 互同步）？布尔受控 Prop 未传时是否严格保持 `undefined`？
 4. **[表单重置与原始键值校验]** 非受控录入组件是否联动原生 `form.reset()`？核心 `v-model` 是否仅绑定原始键值（并在选中事件与插槽中附带完整选项对象）？
-5. **[命名与双轨分治校验]** 是否采用纯 Vue 扁平大驼峰命名（无点语法、无 `is*` 前缀、尺寸收敛于 `sm`/`md`/`lg`）？双轨组件是否按“便捷主名（如 `Modal`）+ 复合根名（如 `ModalRoot`）”清晰分名且 100% 复用底层子部件与内部领域逻辑（零双份维护）？
+5. **[命名、词表与平级双轨校验]** 是否采用纯 Vue 扁平大驼峰命名（无点语法、无 `is*` 前缀、无 `hide*`/`no*` 否定式布尔 Prop、纯视觉显隐统一 `show*`、尺寸严格遵循适用边界并收敛于 `sm`/`md`/`lg`）？双轨组件是否按“便捷主名（如 `Alert`）+ 复合根名（如 `AlertRoot`）”平级双根实现（严禁 `<Xxx>` 内部嵌套 `<XxxRoot>`），便捷版语义插槽 1:1 对齐子部件名与 `slotClasses` 键名（正文收口至 `#default`），可选插槽透传使用 `<template v-if="slots.xxx" #default>`，且 Nuxt 模块已全量注册全部子部件？
 6. **[`Field` 零污染校验]** 录入控件内部是否无私有表单校验逻辑与自造 `FieldContext`？`Field` 是否提供 `controlProps` 作用域插槽供第三方控件 0 污染接入？
 7. **[`#render`、`useSlot` 与 `composeProps` 校验]** 多态渲染是否严格遵循按需适用边界并唯一走 `#render` 作用域插槽（无 `as` / `asChild`），且多态 SFC 内部通过 `@internal Polymorphic`（属性序 `tag` → `:class` → `:bindings` → `:state` → `:render`）承接？`@ui-sdk` 槽位是否经 `@internal useSlot(handle, slot, () => ({ attrs, slotProps, extend }))` 桥接（零手写重复 `attrs` 拷贝、单次分类读取 `extend`、getter 返回纯值配置），外部多触发器叠加是否使用 `composeProps` 保护多 `ref` 扇出与空格 ARIA 属性拼接？
 8. **[`inheritAttrs` 三分法与属性分流校验]** 纯展示/布局容器组件是否保持 Vue 默认根透传？接入 `useSlot`/`usePart` 的单根多态/交互组件与外壳包裹型录入控件是否均显式设置 `inheritAttrs: false`？外壳包裹型控件是否确保 `class`/`style` 留外壳、其余原生属性与事件精准路由至核心交互节点，且类型继承完整原生元素属性？
