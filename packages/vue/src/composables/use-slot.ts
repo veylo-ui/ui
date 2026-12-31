@@ -1,6 +1,7 @@
 import type { Primitive, PropsOf, SlotName } from '@ui-sdk/core'
 import type { PrimitiveHandle } from '@ui-sdk/vue/primitive'
 import type { ComponentPublicInstance, ComputedRef } from 'vue'
+import type { ElementAttrs } from '../types'
 import { computed } from 'vue'
 import { mergeSpaceDelimited, SPACE_DELIMITED_ARIA_KEYS } from '../utils/compose-props'
 
@@ -19,7 +20,7 @@ export type SlotRefCallback = (
 /**
  * Attribute extension map accepted by `useSlot`.
  */
-export type SlotExtendAttrs = Record<string, unknown> & {
+export type SlotExtendAttrs = ElementAttrs & {
   ref?: SlotRefCallback
 }
 
@@ -28,7 +29,7 @@ export interface UseSlotOptions<
   S extends SlotName<P>,
 > {
   /** Consumer attrs forwarded into `handle.slot`. */
-  attrs?: Record<string, unknown>
+  attrs?: ElementAttrs
   /** Slot-specific props forwarded as the 2nd argument to `handle.slot`. */
   slotProps?: PropsOf<P, S>
   /**
@@ -41,8 +42,8 @@ export interface UseSlotOptions<
 }
 
 interface PreparedSlotAttrs {
-  user: Record<string, unknown> | undefined
-  post: Record<string, unknown> | undefined
+  user: ElementAttrs | undefined
+  post: ElementAttrs | undefined
 }
 
 function collectHandlers(value: unknown, out: EventHandler[]): void {
@@ -85,11 +86,11 @@ function mergeEventListeners(existing: unknown, incoming: unknown): unknown {
  * - Post-slot (all other keys): staged into `post` so raw `extend` is never read a second time.
  */
 function prepareSlotAttrs(
-  rawAttrs: Record<string, unknown> | undefined,
+  rawAttrs: ElementAttrs | undefined,
   extra: SlotExtendAttrs | undefined,
 ): PreparedSlotAttrs {
-  let user: Record<string, unknown> | undefined
-  let post: Record<string, unknown> | undefined
+  let user: ElementAttrs | undefined
+  let post: ElementAttrs | undefined
   const ensureUser = () => (user ??= {})
 
   if (rawAttrs) {
@@ -141,8 +142,8 @@ function prepareSlotAttrs(
  * Keys intentionally omitted by the SDK are left untouched.
  */
 function reconcileAria(
-  result: Record<string, unknown>,
-  rawAttrs: Record<string, unknown>,
+  result: ElementAttrs,
+  rawAttrs: ElementAttrs,
 ): void {
   for (const key of SPACE_DELIMITED_ARIA_KEYS) {
     const userVal = rawAttrs[key]
@@ -160,8 +161,8 @@ function reconcileAria(
  * string values for space-delimited ARIA keys append deduplicated tokens; all other values override directly.
  */
 function applySlotExtensions(
-  result: Record<string, unknown>,
-  post: Record<string, unknown>,
+  result: ElementAttrs,
+  post: ElementAttrs,
 ): void {
   for (const key in post) {
     const value = post[key]
@@ -193,9 +194,12 @@ export function useSlot<P extends Primitive, S extends SlotName<P>>(
   handle: PrimitiveHandle<P>,
   slot: S,
   options?: () => UseSlotOptions<P, S>,
-): ComputedRef<Record<string, unknown>> {
+): ComputedRef<ElementAttrs> {
+  if (!options)
+    return computed(() => handle.slot(slot))
+
   return computed(() => {
-    const resolved = options?.()
+    const resolved = options()
     const rawAttrs = resolved?.attrs
     const { user, post } = prepareSlotAttrs(rawAttrs, resolved?.extend)
 

@@ -32,6 +32,7 @@ const VUE_COMPONENTS: readonly string[] = [
   'AlertClose',
   'Button',
   'ButtonGroup',
+  'Switch',
 ]
 
 const FLUX_COMPONENTS: readonly string[] = [

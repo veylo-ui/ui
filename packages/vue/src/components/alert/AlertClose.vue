@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ElementAttrs } from '../../types'
 import type {
   AlertCloseEmits,
   AlertCloseExpose,
@@ -40,7 +41,7 @@ const { rootBindings, isDisabled, focus, blur } = useButton({
   onClick: event => emit('click', event),
 })
 
-const closeBindings = computed<Record<string, unknown>>(() => {
+const closeBindings = computed<ElementAttrs>(() => {
   const base = rootBindings.value
   return {
     ...base,

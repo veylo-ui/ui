@@ -18,7 +18,6 @@ defineOptions({
 })
 
 const props = withDefaults(defineProps<AlertProps>(), {
-  variant: 'primary',
   closable: false,
   showIndicator: true,
   closeLabel: 'Close',

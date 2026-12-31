@@ -9,13 +9,19 @@ import type { FunctionalComponent, MaybeRefOrGetter } from 'vue'
 export type Source<T> = MaybeRefOrGetter<T>
 
 /**
+ * Canonical dictionary type for DOM attributes, ARIA props, and event listeners
+ * bound via `v-bind` across `#render`, `useSlot`, `composeProps`, and headless composables.
+ */
+export type ElementAttrs = Record<string, unknown>
+
+/**
  * Unified scoped-slot payload for `#render` polymorphism across all components.
- * `Props` defaults to `Record<string, unknown>` so `v-bind="props"` stays conflict-free
+ * `Props` defaults to `ElementAttrs` so `v-bind="props"` stays conflict-free
  * across arbitrary target tags (`<a>`, `<NuxtLink>`, custom single-root components).
  */
 export interface RenderSlotScope<
   State = Record<string, never>,
-  Props extends Record<string, unknown> = Record<string, unknown>,
+  Props extends ElementAttrs = ElementAttrs,
 > {
   props: Props
   state: State

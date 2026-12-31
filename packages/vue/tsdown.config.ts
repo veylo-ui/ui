@@ -8,6 +8,7 @@ export default defineConfig({
     'src/components/alert/index.ts',
     'src/components/button/index.ts',
     'src/components/button-group/index.ts',
+    'src/components/switch/index.ts',
     'src/composables/index.ts',
     'src/types/index.ts',
     'src/utils/index.ts',

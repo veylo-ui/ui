@@ -1,4 +1,5 @@
 import type { ComponentPublicInstance, Ref, VNodeRef } from 'vue'
+import type { ElementAttrs } from '../types'
 import { isRef, mergeProps } from 'vue'
 
 /** @internal */
@@ -138,18 +139,18 @@ export function mergeSpaceDelimited(values: string[]): string {
  * 3. Ordered `on*` event chaining that respects `event.preventDefault()` (pass consumer props before primitive props).
  */
 export function composeProps(
-  ...sources: Array<Record<string, unknown> | null | undefined>
-): Record<string, unknown> {
+  ...sources: Array<ElementAttrs | null | undefined>
+): ElementAttrs {
   const rawRefs: VNodeRef[] = []
   const ariaBuckets = new Map<string, string[]>()
   const eventBuckets = new Map<string, EventHandler[]>()
-  const baseSources: Record<string, unknown>[] = []
+  const baseSources: ElementAttrs[] = []
 
   for (const source of sources) {
     if (!source)
       continue
 
-    const sanitized: Record<string, unknown> = {}
+    const sanitized: ElementAttrs = {}
 
     for (const [key, value] of Object.entries(source)) {
       if (value === undefined)
@@ -188,7 +189,7 @@ export function composeProps(
     baseSources.push(sanitized)
   }
 
-  const merged: Record<string, unknown> = baseSources.length > 0
+  const merged: ElementAttrs = baseSources.length > 0
     ? mergeProps(...baseSources)
     : {}
 

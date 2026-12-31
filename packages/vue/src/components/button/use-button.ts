@@ -1,5 +1,5 @@
 import type { ComputedRef } from 'vue'
-import type { Source } from '../../types'
+import type { ElementAttrs, Source } from '../../types'
 import type { ButtonClickContext, ButtonType } from './button.types'
 import { button as buttonPrimitive } from '@ui-sdk/core/button'
 import { usePrimitive } from '@ui-sdk/vue/primitive'
@@ -16,14 +16,14 @@ export interface UseButtonOptions {
   loading?: Source<boolean>
   pendingAnnouncement?: Source<string>
   /** Optional consumer attrs forwarded directly into `@ui-sdk` `handle.slot` (`takeOwnId` & `yieldToAuthor`). */
-  attrs?: Source<Record<string, unknown> | undefined>
+  attrs?: Source<ElementAttrs | undefined>
 
   // 2. Pure TS callbacks
   onClick?: (event: MouseEvent, context: ButtonClickContext) => void
 }
 
 export interface UseButtonReturn {
-  rootBindings: ComputedRef<Record<string, unknown>>
+  rootBindings: ComputedRef<ElementAttrs>
   isDisabled: ComputedRef<boolean>
   isPending: ComputedRef<boolean>
   isLoading: ComputedRef<boolean>

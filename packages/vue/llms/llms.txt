@@ -29,3 +29,4 @@
 | `Alert` / `AlertRoot` | Dual-track status banners (`primary`/`soft`/`outline`), auto icons, `slotClasses`, headless `AlertClose` | `./llms/components/alert.md` |
 | `Button` | Primary/secondary actions, opt-in async `wait()` loading, and `#render` links | `./llms/components/button.md` |
 | `ButtonGroup` | Joined button clusters with shared context, auto hairlines, vertical & nested grouping | `./llms/components/button-group.md` |
+| `Switch` | Atomic boolean `v-model` toggle with native `form.reset()`, pill thumb, and `Field` wiring | `./llms/components/switch.md` |
