@@ -48,6 +48,16 @@
     --separator-secondary: color-mix(in oklab, var(--surface) 85%, var(--surface-foreground) 15%);
     --separator-tertiary: color-mix(in oklab, var(--surface) 81%, var(--surface-foreground) 19%);
 
+    /* Toggle Control Derived Tokens (HeroUI v3 Switch / Checkbox / Radio exact baseline) */
+    --control-hover: color-mix(in oklab, var(--default) 80%, transparent);
+    --control-disabled: color-mix(in oklab, var(--default-foreground) 20%, transparent);
+    --control-thumb: oklch(100% 0 none);
+    --control-thumb-foreground: oklch(21.03% 0.0059 285.89);
+    --control-thumb-shadow:
+      0 0 5px rgb(0 0 0 / 2%),
+      0 2px 10px rgb(0 0 0 / 6%),
+      0 0 1px rgb(0 0 0 / 30%);
+
     /* Shadow Aliases (matches Tailwind `@theme inline` utility names without self-cycle) */
     --shadow-surface: var(--surface-shadow);
     --shadow-overlay: var(--overlay-shadow);

@@ -31,6 +31,10 @@
       "types": "./dist/components/button-group/index.d.mts",
       "import": "./dist/components/button-group/index.mjs"
     },
+    "./switch": {
+      "types": "./dist/components/switch/index.d.mts",
+      "import": "./dist/components/switch/index.mjs"
+    },
     "./types": {
       "types": "./dist/types/index.d.mts",
       "import": "./dist/types/index.mjs"

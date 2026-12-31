@@ -1,12 +1,12 @@
 import type { FunctionalComponent, PropType, VNode } from 'vue'
-import type { RenderSlotScope } from '../../types'
+import type { ElementAttrs, RenderSlotScope } from '../../types'
 import { defineComponent, h } from 'vue'
 
 export interface PolymorphicProps<State = unknown> {
   /** Default native HTML tag rendered when no `#render` slot is supplied. */
   tag: string
   /** Behavioral element bindings produced by `useSlot` / composable `bindings`. */
-  bindings: Record<string, unknown>
+  bindings: ElementAttrs
   /** Reactive component state forwarded into `#render` scope. */
   state: State
   /** Optional `#render` slot function from the host component (`slots.render`). */
@@ -25,7 +25,7 @@ const PolymorphicRenderHost = defineComponent({
   inheritAttrs: false,
   props: {
     bindings: {
-      type: Object as PropType<Record<string, unknown>>,
+      type: Object as PropType<ElementAttrs>,
       required: true,
     },
     state: {
@@ -49,9 +49,9 @@ const PolymorphicRenderHost = defineComponent({
 })
 
 function withHostClass(
-  baseBindings: Record<string, unknown>,
+  baseBindings: ElementAttrs,
   hostClass: unknown,
-): Record<string, unknown> {
+): ElementAttrs {
   if (!hostClass)
     return baseBindings
 

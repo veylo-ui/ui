@@ -12,9 +12,7 @@ defineOptions({
   name: 'AlertRoot',
 })
 
-const props = withDefaults(defineProps<AlertRootProps>(), {
-  variant: 'primary',
-})
+const props = defineProps<AlertRootProps>()
 
 defineSlots<AlertRootSlots>()
 

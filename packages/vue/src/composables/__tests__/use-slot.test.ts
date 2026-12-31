@@ -200,11 +200,11 @@ describe('useSlot — unit acceptance (U01–U09)', () => {
       ...user,
     }))
 
-    // Omitting options getter
+    // Omitting options getter takes zero-overhead fast path: `computed(() => handle.slot(slot))`
     const minimal = useSlot(handle, 'root')
     expect(minimal.value).toEqual({ 'data-from-sdk': 'ok' })
     expect(slot).toHaveBeenCalledTimes(1)
-    expect(slot).toHaveBeenLastCalledWith('root', undefined, undefined)
+    expect(slot).toHaveBeenLastCalledWith('root')
 
     // Passing only slotProps (and undefined-only attrs/extend)
     const tick = ref(1)
