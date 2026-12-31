@@ -23,6 +23,13 @@ export interface ModuleOptions {
 }
 
 const VUE_COMPONENTS: readonly string[] = [
+  'Alert',
+  'AlertRoot',
+  'AlertIndicator',
+  'AlertTitle',
+  'AlertDescription',
+  'AlertAction',
+  'AlertClose',
   'Button',
   'ButtonGroup',
 ]

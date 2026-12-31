@@ -1,0 +1,282 @@
+/* Alert Component Stylesheet — Strict Six-Section Code (styles-architecture.md §5.2-5.3) */
+@layer components {
+  /* -------------------------------------------------------------------------
+   * 1. Local Token Declarations (Explicitly reset on root to truncate nested inheritance)
+   * ------------------------------------------------------------------------- */
+  .alert {
+    /* Public customization contract (HeroUI v3 exact geometry & elevation baseline) */
+    --alert-radius: min(2rem, var(--radius-3xl));
+    --alert-padding-inline: 1rem;
+    --alert-padding-block: 0.75rem;
+    --alert-gap: 1rem;
+    --alert-row-gap: 0;
+    --alert-icon-size: 1rem;
+    --alert-close-size: 1.5rem;
+    --alert-bg: var(--surface);
+    --alert-fg: var(--_alert-soft-fg);
+    --alert-description-fg: var(--muted);
+    --alert-border: transparent;
+    --alert-shadow: var(--surface-shadow);
+
+    /* Internal semantic palette slots (populated by Variant defaults, optionally overridden by Color) */
+    --_alert-soft-bg: var(--default-soft);
+    --_alert-soft-fg: var(--foreground);
+    --_alert-border: var(--border);
+    --_alert-touch-target: 2.75rem;
+
+    /* -----------------------------------------------------------------------
+     * 2. Root Container Base Structure (CSS Grid + :has() — zero AlertContent wrapper)
+     * ----------------------------------------------------------------------- */
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    inline-size: 100%;
+    gap: var(--alert-row-gap) 0;
+    padding-inline: var(--alert-padding-inline);
+    padding-block: var(--alert-padding-block);
+    border: 0;
+    border-radius: var(--alert-radius);
+    background-color: var(--alert-bg);
+    box-shadow: var(--alert-shadow);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  /* Adaptive column tracks driven by present direct slots (immune to Top Layer [popover] siblings).
+   * Wrap default child placement in `:where()` (0,0,0 specificity) so explicit slot classes
+   * (`.alert__indicator`, `.alert__action`, `.alert__close`) always win without specificity wars. */
+  :where(.alert > :not([popover])) {
+    grid-column: 1;
+    min-inline-size: 0;
+  }
+
+  .alert:has(> [data-slot="alert-indicator"]) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--alert-gap);
+  }
+
+  :where(.alert:has(> [data-slot="alert-indicator"]) > :not([popover])) {
+    grid-column: 2;
+  }
+
+  .alert:has(> [data-slot="alert-action"]),
+  .alert:has(> [data-slot="alert-close"]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--alert-gap);
+  }
+
+  .alert:has(> [data-slot="alert-action"]):has(> [data-slot="alert-close"]) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: var(--alert-gap);
+  }
+
+  .alert:has(> [data-slot="alert-indicator"]):has(> [data-slot="alert-action"]),
+  .alert:has(> [data-slot="alert-indicator"]):has(> [data-slot="alert-close"]) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: var(--alert-gap);
+  }
+
+  .alert:has(> [data-slot="alert-indicator"]):has(> [data-slot="alert-action"]):has(> [data-slot="alert-close"]) {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    column-gap: var(--alert-gap);
+  }
+
+  /* -------------------------------------------------------------------------
+   * 3. Sub-Slot Base Structure (100% flat via CSS variables — zero descendant selectors)
+   * ------------------------------------------------------------------------- */
+  .alert__indicator {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem;
+    color: var(--alert-fg);
+    user-select: none;
+  }
+
+  .alert__indicator > svg {
+    box-sizing: content-box;
+    inline-size: var(--alert-icon-size);
+    block-size: var(--alert-icon-size);
+  }
+
+  .alert__title {
+    margin: 0;
+    color: var(--alert-fg);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.5rem;
+  }
+
+  .alert__description {
+    margin: 0;
+    color: var(--alert-description-fg);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  /* Optically center a single-line standalone description against the 1.5rem indicator/close track */
+  :where(.alert:not(:has(> [data-slot="alert-title"]))) > .alert__description {
+    align-self: center;
+  }
+
+  .alert__action {
+    grid-column: -2 / -1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    align-self: start;
+    gap: 0.5rem;
+  }
+
+  .alert:has(> [data-slot="alert-close"]) > .alert__action {
+    grid-column: -3 / -2;
+  }
+
+  .alert:has(> [data-slot="alert-title"]):has(> [data-slot="alert-description"]) > .alert__action {
+    grid-row: 1 / span 2;
+  }
+
+  .alert__close {
+    position: relative;
+    grid-column: -2 / -1;
+    grid-row: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--alert-close-size);
+    block-size: var(--alert-close-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    transform-origin: center;
+    transition:
+      transform var(--duration-spring) var(--ease-smooth),
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .alert__close > svg {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+  }
+
+  /* -------------------------------------------------------------------------
+   * 4. Dimension Modifiers (Variant -> Color)
+   * ------------------------------------------------------------------------- */
+
+  /* 4.3 Variant (Self-contained: each variant owns its default surface & border wiring) */
+  .alert--primary {
+    --alert-bg: var(--surface);
+    --alert-fg: var(--_alert-soft-fg);
+    --alert-border: transparent;
+    --alert-shadow: var(--surface-shadow);
+  }
+
+  .alert--soft {
+    --alert-bg: var(--_alert-soft-bg);
+    --alert-fg: var(--_alert-soft-fg);
+    --alert-border: transparent;
+    --alert-shadow: none;
+  }
+
+  .alert--outline {
+    --alert-bg: transparent;
+    --alert-fg: var(--_alert-soft-fg);
+    --alert-border: var(--_alert-border);
+    --alert-shadow: none;
+
+    border: 1px solid var(--alert-border);
+  }
+
+  /* 4.4 Color / Intent (Optional override: writes ONLY private `--_alert-*` slots) */
+  .alert--default {
+    --_alert-soft-bg: var(--default-soft);
+    --_alert-soft-fg: var(--foreground);
+    --_alert-border: var(--border);
+  }
+
+  .alert--accent {
+    --_alert-soft-bg: var(--accent-soft);
+    --_alert-soft-fg: var(--accent-soft-foreground);
+    --_alert-border: var(--accent-soft-hover);
+  }
+
+  .alert--success {
+    --_alert-soft-bg: var(--success-soft);
+    --_alert-soft-fg: var(--success-soft-foreground);
+    --_alert-border: var(--success-soft-hover);
+  }
+
+  .alert--warning {
+    --_alert-soft-bg: var(--warning-soft);
+    --_alert-soft-fg: var(--warning-soft-foreground);
+    --_alert-border: var(--warning-soft-hover);
+  }
+
+  .alert--danger {
+    --_alert-soft-bg: var(--danger-soft);
+    --_alert-soft-fg: var(--danger-soft-foreground);
+    --_alert-border: var(--danger-soft-hover);
+  }
+
+  /* -------------------------------------------------------------------------
+   * 5. State Overrides (Hover -> Focus -> Active -> Disabled)
+   * ------------------------------------------------------------------------- */
+  @media (hover: hover) and (pointer: fine) {
+    .alert__close:hover:not([data-disabled]) {
+      background-color: var(--fill);
+      color: var(--foreground);
+    }
+  }
+
+  .alert__close:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .alert__close:active:not([data-disabled]) {
+    background-color: var(--fill-hover);
+    transform: scale(0.95);
+  }
+
+  .alert__close[data-disabled] {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* -------------------------------------------------------------------------
+   * 6. Motion & Adaptive (Coarse Touch Hit-Area, High Contrast)
+   * ------------------------------------------------------------------------- */
+  @media (pointer: coarse) {
+    .alert__close::after {
+      content: "";
+      position: absolute;
+      inset-block: calc((var(--_alert-touch-target) - var(--alert-close-size)) / -2);
+      inset-inline: calc((var(--_alert-touch-target) - var(--alert-close-size)) / -2);
+      border-radius: inherit;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .alert {
+      border: 1px solid CanvasText;
+    }
+
+    .alert__close {
+      border: 1px solid ButtonBorder;
+    }
+  }
+}

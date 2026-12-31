@@ -1,3 +1,4 @@
 /* Component stylesheets are registered here one component per file (six-section code). */
+@import "./alert.css";
 @import "./button.css";
 @import "./button-group.css";
