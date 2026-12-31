@@ -14,13 +14,13 @@ export const buttonGroupVariants = defineVariants({
     fullWidth: {
       true: 'button-group--full-width',
     },
-    separator: {
+    showSeparator: {
       true: '',
       false: 'button-group--no-separator',
     },
   },
   defaultVariants: {
     orientation: 'horizontal',
-    separator: true,
+    showSeparator: true,
   },
 })

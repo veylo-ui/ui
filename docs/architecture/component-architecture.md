@@ -136,7 +136,7 @@ flowchart TD
 
 | 维度 | 全库唯一合法词表 | 绝对禁止项 |
 | :--- | :--- | :--- |
-| **布尔状态 Props 与公开插槽态** | `disabled`、`readonly`、`loading`、`required`、`open`、`invalid` | **禁止**在公开 Props 与公开 `XxxSlotState` 中使用 React 风格的 `isDisabled`、`isLoading`、`isOpen` 等 `is*` 前缀（仅内部私有 `use*.ts` 派生布尔 `ComputedRef` 使用 `is*` 以区分入参 `props` 与同名动作函数） |
+| **布尔状态与显隐 Props** | 行为态：`disabled`、`readonly`、`loading`、`required`、`open`、`invalid`；能力开关：`*-able`（`closable`、`clearable`、`searchable`）；纯视觉显隐开关：肯定式 **`show*`**（`showSeparator`、`showIndicator`、`showArrow`、`showValue`、`showControls`） | **禁止**在公开 Props 与公开 `XxxSlotState` 中使用 `is*` 前缀（仅私有 `use*.ts` 派生布尔 `ComputedRef` 使用 `is*`）；**禁止**使用否定式布尔 Props（如 `hideIndicator`、`noSeparator`）或省略 `show*` 前缀的裸视觉名词（如 `separator`）导致同库记忆分裂 |
 | **双向绑定与非受控初值** | 主值 `v-model` ↔ `defaultValue`；辅助状态 `v-model:*` ↔ `default*`（如 `v-model:open` ↔ `defaultOpen`） | **禁止**同一状态在受控与非受控下出现不对称命名 |
 | **尺寸档位** | 严格收敛为 **`sm` / `md` / `lg`**（必要时可扩展整体紧凑态 `compact`） | **禁止**肆意膨胀过多内置尺寸档位；精细尺寸调整交由组件局部 CSS 变量 |
 | **外观变体（受控词表全集）** | `primary` / `secondary` / `tertiary`（视觉层级三件套）+ `soft` / `outline` / `ghost`（表面材质扩展） | **禁止**跨组件同义异名（如 `type="primary"`）；新增全局变体词（如 `fade`/`shadow`）前必须先更新架构规范与公共 `VARIANTS` |
@@ -247,7 +247,7 @@ flowchart TD
 | **`*.types.ts`** | **纯对外公开契约**：按需导出实际存在的公开契约（`XxxProps`、`XxxEmits`、`XxxSlots`、`XxxExpose`；无自定义事件或无命令式句柄的纯容器组件直接省略，严禁定义 `Record<string, never>` 空壳类型），`#render` 统一复用公共泛型 `RenderSlotScope<State, Props>`；清晰区分领域状态（`XxxState`）与公开插槽载荷（`XxxSlotState`） | 禁止混入 `@internal` Context 类型（Context 接口归属 `*.context.ts`）；禁止混入运行时逻辑或反向依赖 `*.variants.ts` / `tailwind-variants` |
 | **`*.variants.ts`** | 使用零运行时治理包装器 **`defineVariants`** 编写视觉维度 Props 到样式系统规范语义 BEM 类名的纯净映射配方 | 禁止出现具体视觉原子类或裸调用未治理 `tv` 绕过词表校验 |
 | **`use*.ts`（内部私有）** | **纯无头行为层**：领域状态机、受控代理、Codec 编解码、`@ui-sdk` 原语接入（经 `@internal useSlot` 接收可选 `attrs`、`slotProps` 与 `extend`（含 `extend.ref` 稳定函数回调））与 `dataAttr`/`ariaAttr` 状态输出（**与样式变体及 Veylo Context 彻底解耦**，便于 `DialogClose` 等同源微控件安全复用） | **禁止**对外公共导出；**禁止**耦合 `*.variants.ts`、接收视觉 Props（`size`/`variant`/`color`）或拼接 BEM 样式类；**禁止**调用 Veylo `createContext` 的 `provide` 或 `inject`（全部依赖通过 `Options` 显式传入）；**禁止**组装模板 `slotState` 或预组装 `expose` 对象；**禁止**直接接收整包 `(props, emit)`；**禁止**偷调 `useSlots()` 或魔法字符串 `useTemplateRef` |
-| **`*.vue`（极薄视图层）** | 泛型 `defineProps`、`defineEmits`、`defineSlots`、`useTemplateRef`、**唯一掌管 Veylo Context 的 `provide` 与 `useXxxContext` 消费及优先级裁决**、透传原生 `useAttrs()` 与纯行为参数给 `useXxx`、组合 `useVariants`（一级样式缓存并在模板 `:class` 声明式绑定）+ `@internal Polymorphic`（`:bindings` 零重复 `#render`）、显式 `reactive({ ... })` 映射 `XxxSlotState`、Dev 视觉枚举诊断与显式组装 `defineExpose` | 禁止堆积复杂状态机与数据编解码逻辑；禁止泛化暴露自定义 `el`（单根组件统一走 Vue 原生 `$el`） |
+| **`*.vue`（极薄视图层）** | 泛型 `defineProps`、`defineEmits`、`defineSlots`、`useTemplateRef`、**唯一掌管 Veylo Context 的 `provide` 与 `useXxxContext` 消费及优先级裁决**、透传原生 `useAttrs()` 与纯行为参数给 `useXxx`、组合 `useVariants`（一级样式缓存并在模板 `:class` 声明式绑定）+ `@internal Polymorphic`（`:bindings` 零重复 `#render`）、显式 `reactive({ ... })` 映射 `XxxSlotState`、Dev 视觉枚举诊断与显式组装 `defineExpose` | 禁止堆积复杂状态机与数据编解码逻辑；禁止泛化暴露自定义 `el`（单根组件统一走 Vue 原生 `$el`）；`<template>` 省略冗余 `props.` 前缀（除非与局部绑定重名） |
 
 ### 6.2 内部逻辑 Composable 标准传参与返回契约（参考范本）
 

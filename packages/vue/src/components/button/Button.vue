@@ -112,7 +112,7 @@ defineExpose<ButtonExpose>({
       <slot name="start" :state="slotState" />
     </span>
     <span
-      v-if="slots.default && !(props.iconOnly && isLoading)"
+      v-if="slots.default && !(iconOnly && isLoading)"
       class="button__content"
       data-slot="button-content"
     >

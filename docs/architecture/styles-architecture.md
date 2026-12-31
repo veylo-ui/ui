@@ -138,7 +138,7 @@ flowchart TD
 
 - 变体映射层统一通过零运行时消耗的治理包装器 **`defineVariants`**（底层基于 `tailwind-variants/lite`，零 `tailwind-merge`）编写，唯一职责是将组件 Props 映射为稳定的语义类名列表。
 - `defineVariants` 在编译期直接锁死设计系统词表防漂移：① 若声明 `size`，必须完整覆盖 `Size`（`sm | md | lg`）且拒绝多余键；② 若声明 `variant`，必须包含强制 `primary` 且仅允许受控 `Variant` 子集；③ 若声明 `color`，必须完整覆盖 `Color`（拒绝 `info` 等非法键）；④ 若声明 `orientation`，必须完整覆盖 `Orientation`（`horizontal | vertical`）且拒绝多余键；⑤ 类型层直接禁止填写 `defaultVariants.color`。
-- **`*.variants.ts` 固定书写顺序与布尔变体防坑**：`base` → `variants`（内部键严格对齐 CSS 第 4 段顺序：**`size` → `variant` → `color` → `orientation` → 布尔布局修饰符**，如 `fullWidth`、`iconOnly`、`separator`）→ `defaultVariants`（仅声明非 `color` 的默认值）。仅在 `true` 时输出类的布尔修饰符写 `true: '{component}--xxx'`（`tailwind-variants/lite` 原生接受 `boolean` 与 `undefined`，SFC 直接传 `props.xxx` 即可，无需手写 `|| undefined`）；若布尔修饰符**默认开启、仅在 `false` 时输出类**（如 `separator` 默认 `true`，`false` 输出 `button-group--no-separator`），**必须**显式写出 `true: ''` 并在 `defaultVariants` 设为 `true`，防止 `tailwind-variants/lite` 将未传的 `undefined` 隐式转成 `'false'` 误触发修饰类。
+- **`*.variants.ts` 固定书写顺序与布尔变体防坑**：`base` → `variants`（内部键严格对齐 CSS 第 4 段顺序：**`size` → `variant` → `color` → `orientation` → 布尔布局修饰符**，如 `fullWidth`、`iconOnly`、`showSeparator`）→ `defaultVariants`（仅声明非 `color` 的默认值）。仅在 `true` 时输出类的布尔修饰符写 `true: '{component}--xxx'`（`tailwind-variants/lite` 原生接受 `boolean` 与 `undefined`，SFC 直接传 `props.xxx` 即可，无需手写 `|| undefined`）；若布尔修饰符**默认开启、仅在 `false` 时输出类**（如 `showSeparator` 默认 `true`，`false` 输出 `button-group--no-separator`），**必须**显式写出 `true: ''` 并在 `defaultVariants` 设为 `true`，防止 `tailwind-variants/lite` 将未传的 `undefined` 隐式转成 `'false'` 误触发修饰类。
 - **禁止**在 TS 变体映射层书写任何具体视觉样式工具类，避免同一组件的样式真相割裂在 TS 与 CSS 两个文件中。
 
 ---
